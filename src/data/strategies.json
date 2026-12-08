@@ -30,16 +30,6 @@
     "notes": "Export omega_rty_default-backtest-trades-2026-10-21T02-32-24-248Z-rebuilt.csv"
   },
   {
-    "id": "bubbagump_3",
-    "name": "BubbaGump 3",
-    "instrument": "M2K",
-    "pointValue": 5,
-    "defaultQty": 1,
-    "costPerContract": 2,
-    "file": "bubbagump_3.csv",
-    "notes": "Export 942b61bf-29-rebuilt.csv"
-  },
-  {
     "id": "profandy_qorb_deadeye",
     "name": "ProfAndy_QORB Deadeye (NO Compression) OG Version",
     "instrument": "MNQ",
@@ -48,16 +38,6 @@
     "costPerContract": 2,
     "file": "profandy_qorb_deadeye.csv",
     "notes": "Export 8b81691c-qorb-backtest-trades-2026-11-22T09-32-51-322Z.csv"
-  },
-  {
-    "id": "profandy_optimus_zeus_prime",
-    "name": "ProfAndy_Optimus_Zeus_Prime",
-    "instrument": "M2K",
-    "pointValue": 5,
-    "defaultQty": 5,
-    "costPerContract": 2,
-    "file": "profandy_optimus_zeus_prime.csv",
-    "notes": "Export ede9ae2f-qzeus-backtest-trades-2026-11-22T10-08-12-568Z.csv"
   },
   {
     "id": "qorb_rhino",
