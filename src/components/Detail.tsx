@@ -5,6 +5,7 @@ import { fmtDate, fmtMonth, num2, pct, ratio, usd } from '../format'
 import { legLabel, metricsFor, yearsFor, type Item, type MetaOverrides } from '../model'
 import { library } from '../core/registry'
 import { RatingSelect } from '../ratings'
+import { SessionWarning } from './SessionWarning'
 
 export function Kpis({ m }: { m: Metrics }) {
   return (
@@ -212,6 +213,7 @@ export function Detail({ item, m, onBack, setMeta }: DetailProps) {
           </div>
         </div>
       </div>
+      <SessionWarning legs={item.legs} period={m.period} />
       <Kpis m={m} />
       <YearTable item={item} />
       <EquityCharts m={m} />

@@ -8,6 +8,7 @@ import { dynLabel, dynamicSizes, shortLegLabel, type Item, type MetaOverrides } 
 import { familiesOf } from '../core/analysis'
 import { RATINGS, RatingSelect } from '../ratings'
 import type { Rating } from '../core/types'
+import { SessionBadge } from './SessionWarning'
 
 type SortKey = 'name' | 'trades' | 'netProfit' | 'maxDrawdown' | 'avgMonthly' | 'monthlyToDD' | 'winRate' | 'profitFactor' | 'worstDay'
 
@@ -73,6 +74,7 @@ export function Overview({ items, metrics, qtyOverrides, setQty, onOpen, setMeta
           <div className="name-cell">
             {meta && <RatingSelect meta={meta} onChange={(rating) => setMeta(meta.id, { rating })} />}
             <span>{it.name}</span>
+            <SessionBadge legs={it.legs} period={m.trades ? m.period : undefined} />
           </div>
           <small className="muted">
             {meta ? (meta.algo ?? 'Algo-Familie fehlt') : `${familiesOf(library, it.legs).length} Algo-Slots · ${it.legs.length} Profile${it.dll ? ` · DLL ${usd(it.dll)}` : ''}`}
@@ -157,7 +159,8 @@ export function Overview({ items, metrics, qtyOverrides, setQty, onOpen, setMeta
       <p className="hint">
         Zeile anklicken für Details. Die Kontraktzahl der Strategien ist direkt in der Tabelle änderbar (gilt für die Einzelansicht, Stacks
         haben eigene Mengen). Rating direkt am Namen wählen (wird im Browser gespeichert); Algo-Familie in der Detailansicht. Max DD = Höchststand bis Tiefpunkt inkl. offener Buchverluste; bei gleichzeitig offenen Trades werden die MAEs
-        als gleichzeitig angenommen (Worst Case). Kosten: pro Kontrakt und Roundtrip abgezogen.
+        als gleichzeitig angenommen (Worst Case). Kosten: pro Kontrakt und Roundtrip abgezogen. ⚠ = Trades, die nicht bis 15:55 ET
+        geschlossen sind (über Nacht oder später) – Details in der Einzelansicht.
       </p>
     </div>
   )

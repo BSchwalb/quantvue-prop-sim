@@ -12,12 +12,17 @@ Sprache der App und der Kommunikation: Deutsch.
    - Kosten pro Kontrakt und Roundtrip inkl. Slippage: **Micro $2, Mini $20** (Import-Skript setzt das automatisch), außer der User sagt etwas anderes
    - Bei Mini vs. Micro (z. B. RTY vs. M2K) im Zweifel nachfragen
    - **Rating** (`official` = QV Official, `optimized` = Optimized, `heavy` = Heavy Fitted) und **Algo-Familie** (z. B. QORB, Omega NQ, Q-Chronos – bestimmt den Algo-Slot)
-2. Import:
+2. **Flat-Regel prüfen (Pflicht, sofort beim Upload, auch vor dem Import):** Alle Trades müssen am Einstiegstag bis **15:55 ET** geschlossen sein – keine Trades über Nacht, keine Ausstiege nach 15:55. Grund: Prop-Firmen schließen zwangsweise, Cash-Accounts hätten Overnight-Margin.
+   ```bash
+   node scripts/check-flat.mjs <upload.csv>
+   ```
+   Bei Verstößen dem User **direkt Bescheid geben** (Anzahl, über Nacht vs. nach 15:55, Beispiele mit Datum/Exit-Grund) und empfehlen, im Algo-Profil „Close at End of Hours“ bzw. eine Closure Time vor 15:55 zu setzen und neu zu backtesten. Importieren nur, wenn der User das trotzdem will. Die App zeigt solche Backtests mit ⚠ an (Logik: `src/core/session.ts`, `FLAT_BY`).
+3. Import:
    ```bash
    node scripts/import-backtest.mjs --file <upload.csv> --id <id> --name "<Name>" --instrument MNQ --qty 3 --algo "QORB" --rating official
    ```
-3. Stacks verwaltet der User selbst in der App (Stack-Builder, im Browser gespeichert). `src/data/stacks.json` bleibt leer – keine fest hinterlegten Stacks anlegen, außer der User verlangt es ausdrücklich. Wenn der User einen Stack nennt: Zahlen liefern und ggf. eine Import-JSON bereitstellen.
-4. `npm test && npm run build`, dann committen und pushen.
+4. Stacks verwaltet der User selbst in der App (Stack-Builder, im Browser gespeichert). `src/data/stacks.json` bleibt leer – keine fest hinterlegten Stacks anlegen, außer der User verlangt es ausdrücklich. Wenn der User einen Stack nennt: Zahlen liefern und ggf. eine Import-JSON bereitstellen.
+5. `npm test && npm run build`, dann committen und pushen.
 
 ## Konventionen
 
