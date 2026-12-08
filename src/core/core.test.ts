@@ -87,7 +87,7 @@ describe('echte Backtests', () => {
   it('skaliert mit der Positionsgröße des Backtests', () => {
     const t = library.trades.qorb_qv_trofe.find((x) => x.size === 2)!
     const [s] = scaleLegs(library, [{ strategyId: 'qorb_qv_trofe', qty: 3 }], { from: t.day, to: t.day })
-    expect(s.pnl).toBeCloseTo(t.pnlPoints * 20 * 6 - 20 * 6)
+    expect(s.pnl).toBeCloseTo(t.pnlPoints * 2 * 6 - 2 * 6)
   })
 
   it('Multiplikator 2 verdoppelt alles (dynamische Größe)', () => {

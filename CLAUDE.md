@@ -8,8 +8,8 @@ Sprache der App und der Kommunikation: Deutsch.
 ## Neue Backtests hochgeladen
 
 1. **Immer nachfragen**, bevor importiert wird:
-   - Instrument (z. B. MNQ, MES, M2K, NQ, ES …)
-   - Kontraktzahl (Standard-Qty), mit der der Algo gehandelt wird
+   - Instrument (z. B. MNQ, MES, M2K, NQ, ES …) – Mini-Backtests werden als **Micro** angelegt (NQ → MNQ, ES → MES …), außer der User will ausdrücklich Mini (`--mini`)
+   - Kontraktzahl (Standard-Qty), mit der der Algo gehandelt wird – Standard: **1 Micro**
    - Name/Bezeichnung, falls aus dem Dateinamen nicht eindeutig
    - Kosten pro Kontrakt und Roundtrip inkl. Slippage: **Micro $2, Mini $20** (Import-Skript setzt das automatisch), außer der User sagt etwas anderes
    - Bei Mini vs. Micro (z. B. RTY vs. M2K) im Zweifel nachfragen
@@ -21,7 +21,7 @@ Sprache der App und der Kommunikation: Deutsch.
    Bei Verstößen dem User **direkt Bescheid geben** (Anzahl, über Nacht vs. nach 15:55, Beispiele mit Datum/Exit-Grund) und empfehlen, im Algo-Profil „Close at End of Hours“ bzw. eine Closure Time vor 15:55 zu setzen und neu zu backtesten. Importieren nur, wenn der User das trotzdem will. Die App zeigt solche Backtests mit ⚠ an (Logik: `src/core/session.ts`, `FLAT_BY`).
 3. Import:
    ```bash
-   node scripts/import-backtest.mjs --file <upload.csv> --id <id> --name "<Name>" --instrument MNQ --qty 3 --algo "QORB" --rating official
+   node scripts/import-backtest.mjs --file <upload.csv> --id <id> --name "<Name>" --instrument NQ --qty 1 --algo "QORB" --rating official
    ```
 4. Stacks verwaltet der User selbst in der App (Stack-Builder, im Browser gespeichert). `src/data/stacks.json` bleibt leer – keine fest hinterlegten Stacks anlegen, außer der User verlangt es ausdrücklich. Wenn der User einen Stack nennt: Zahlen liefern und ggf. eine Import-JSON bereitstellen.
 5. `npm test && npm run build`, dann committen und direkt auf `main` pushen.
@@ -29,7 +29,7 @@ Sprache der App und der Kommunikation: Deutsch.
 ## Konventionen
 
 - CSV-Werte (`pnl_points`, `mae`, `mfe`) sind Punkte pro 1 Kontrakt; Skalierung erfolgt über `quantity` (dynamische Positionsgröße, die der Algo im Backtest selbst wählt, Standard 1; `Leg.qty` ist der Multiplikator auf die Base-Size) `× Leg.qty × pointValue`, Kosten ebenso pro Kontrakt.
-- Backtest-Exporte sind normalerweise Minis (NQ, ES …) – das Symbol steht im Dateinamen.
+- Backtest-Exporte sind normalerweise Minis (NQ, ES …) – das Symbol steht im Dateinamen. In der App werden sie als Micro (MNQ, MES …) mit Standard 1 Kontrakt geführt; das Import-Skript rechnet automatisch um (gleiche Preise, Punktwert/10, Kosten $2).
 - Max Drawdown = Höchststand (realisiert) bis Tiefpunkt inkl. offener Buchverluste (MAE). Überlappende Trades: MAEs werden als gleichzeitig angenommen (Worst Case).
 - Kernkennzahl: Ø Monatsgewinn / Max DD (immer inkl. MAE).
 - Mehrere Algos auf demselben Symbol: gegenseitiges Flatten (`src/core/flatten.ts`), global ein-/ausschaltbar im Stack-Builder.
