@@ -89,6 +89,14 @@ describe('echte Backtests', () => {
     const [s] = scaleLegs(library, [{ strategyId: 'qorb_qv_trofe', qty: 3 }], { from: t.day, to: t.day })
     expect(s.pnl).toBeCloseTo(t.pnlPoints * 20 * 6 - 20 * 6)
   })
+
+  it('Multiplikator 2 verdoppelt alles (dynamische Größe)', () => {
+    const p = { from: '2025-01-01', to: '2025-12-31' }
+    const one = computeMetrics(scaleLegs(library, [{ strategyId: 'qorb_qv_trofe', qty: 1 }], p), p)
+    const two = computeMetrics(scaleLegs(library, [{ strategyId: 'qorb_qv_trofe', qty: 2 }], p), p)
+    expect(two.netProfit).toBeCloseTo(one.netProfit * 2, 6)
+    expect(two.maxDrawdown).toBeCloseTo(one.maxDrawdown * 2, 6)
+  })
 })
 
 describe('Datenbereich', () => {

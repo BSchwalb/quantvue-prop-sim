@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { library } from '../core/registry'
 import type { Period, Stack } from '../core/types'
 import { downloadJson } from '../store'
-import { metricsFor, shortLegLabel, type Item } from '../model'
+import { dynLabel, dynamicSizes, metricsFor, shortLegLabel, type Item } from '../model'
 import { EquityCharts, Kpis } from './Detail'
 import { familyOf } from '../core/analysis'
 import type { FlattenOpts } from '../core/flatten'
@@ -172,6 +172,9 @@ export function StackBuilder({ builtin, user, period, items, flat, setFlat, slot
                   <td className="left muted">{meta.algo ?? <i title="In der Detailansicht festlegen">{meta.name}</i>}</td>
                   <td className="left muted">
                     {meta.instrument} · ${meta.pointValue}/Pkt
+                    {dynamicSizes(meta.id) && (
+                      <span title="Dynamische Größe: Kontrakte pro Trade = Größe im Backtest × Multiplikator"> · {dynLabel(meta.id, l.qty)}</span>
+                    )}
                   </td>
                   <td>
                     <input

@@ -21,7 +21,7 @@ Sprache der App und der Kommunikation: Deutsch.
 
 ## Konventionen
 
-- CSV-Werte (`pnl_points`, `mae`, `mfe`) sind Punkte pro 1 Kontrakt; Skalierung erfolgt über `quantity` (Positionsgröße, die der Algo im Backtest selbst wählt, Standard 1) `× Leg.qty × pointValue`, Kosten ebenso pro Kontrakt.
+- CSV-Werte (`pnl_points`, `mae`, `mfe`) sind Punkte pro 1 Kontrakt; Skalierung erfolgt über `quantity` (dynamische Positionsgröße, die der Algo im Backtest selbst wählt, Standard 1; `Leg.qty` ist der Multiplikator auf die Base-Size) `× Leg.qty × pointValue`, Kosten ebenso pro Kontrakt.
 - Backtest-Exporte sind normalerweise Minis (NQ, ES …) – das Symbol steht im Dateinamen.
 - Max Drawdown = Höchststand (realisiert) bis Tiefpunkt inkl. offener Buchverluste (MAE). Überlappende Trades: MAEs werden als gleichzeitig angenommen (Worst Case).
 - Kernkennzahl: Ø Monatsgewinn / Max DD (immer inkl. MAE).

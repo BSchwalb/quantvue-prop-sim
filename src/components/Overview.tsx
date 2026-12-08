@@ -4,7 +4,7 @@ import { library } from '../core/registry'
 import { fmtDate, num2, pct, ratio, usd } from '../format'
 
 const shortMonth = (d: string) => `${d.slice(5, 7)}/${d.slice(2, 4)}`
-import { shortLegLabel, type Item, type MetaOverrides } from '../model'
+import { dynLabel, dynamicSizes, shortLegLabel, type Item, type MetaOverrides } from '../model'
 import { familiesOf } from '../core/analysis'
 import { RATINGS, RatingSelect } from '../ratings'
 import type { Rating } from '../core/types'
@@ -88,6 +88,14 @@ export function Overview({ items, metrics, qtyOverrides, setQty, onOpen, setMeta
                 onChange={(e) => setQty(meta.id, Math.max(1, Number(e.target.value) || 1))}
               />
               × {meta.instrument}
+              {dynamicSizes(meta.id) && (
+                <small
+                  className="muted"
+                  title={`Dynamische Größe: der Algo handelt selbst ${dynamicSizes(meta.id)!.join(' oder ')} Kontrakte (Base-Size ${dynamicSizes(meta.id)![0]}). Die Zahl links ist der Multiplikator.`}
+                >
+                  {dynLabel(meta.id, qtyOverrides[meta.id] ?? meta.defaultQty)}
+                </small>
+              )}
             </span>
           ) : (
             <span className="muted">{it.legs.map(shortLegLabel).join(' + ')}</span>

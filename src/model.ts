@@ -57,9 +57,24 @@ export function legLabel(l: Leg): string {
   return m ? `${m.name} · ${l.qty}× ${m.instrument}` : `${l.strategyId} (fehlt)`
 }
 
+/**
+ * Dynamische Positionsgröße: Größen, die der Algo im Backtest selbst wählt (Base-Size 1 = kleinste Größe).
+ * null = feste Größe. Die Kontraktzahl des Legs ist der Multiplikator.
+ */
+export function dynamicSizes(id: string): number[] | null {
+  const sizes = [...new Set((library.trades[id] ?? []).map((t) => t.size ?? 1))].sort((a, b) => a - b)
+  return sizes.length > 1 ? sizes : null
+}
+/** z. B. "dyn. 2–4" bei Multiplikator 2 */
+export function dynLabel(id: string, qty: number): string {
+  const s = dynamicSizes(id)
+  return s ? `dyn. ${s[0] * qty}–${s[s.length - 1] * qty}` : ''
+}
+
 export function shortLegLabel(l: Leg): string {
   const m = library.meta[l.strategyId]
-  return m ? `${l.qty}× ${m.instrument}` : '?'
+  const d = m ? dynLabel(l.strategyId, l.qty) : ''
+  return m ? `${l.qty}× ${m.instrument}${d ? ` (${d})` : ''}` : '?'
 }
 
 /**
