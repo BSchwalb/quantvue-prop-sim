@@ -3,6 +3,8 @@
 Web-App (Vite + React + TypeScript), läuft komplett im Browser, Deployment über Vercel (Push auf `main`).
 Sprache der App und der Kommunikation: Deutsch.
 
+**Git:** Änderungen immer direkt auf `main` pushen (ausdrücklicher Wunsch des Users), damit sie sofort live gehen. Vorher `npm test && npm run build`.
+
 ## Neue Backtests hochgeladen
 
 1. **Immer nachfragen**, bevor importiert wird:
@@ -22,7 +24,7 @@ Sprache der App und der Kommunikation: Deutsch.
    node scripts/import-backtest.mjs --file <upload.csv> --id <id> --name "<Name>" --instrument MNQ --qty 3 --algo "QORB" --rating official
    ```
 4. Stacks verwaltet der User selbst in der App (Stack-Builder, im Browser gespeichert). `src/data/stacks.json` bleibt leer – keine fest hinterlegten Stacks anlegen, außer der User verlangt es ausdrücklich. Wenn der User einen Stack nennt: Zahlen liefern und ggf. eine Import-JSON bereitstellen.
-5. `npm test && npm run build`, dann committen und pushen.
+5. `npm test && npm run build`, dann committen und direkt auf `main` pushen.
 
 ## Konventionen
 
