@@ -4,7 +4,10 @@ import { library } from '../core/registry'
 import { fmtDate, num2, pct, ratio, usd } from '../format'
 
 const shortMonth = (d: string) => `${d.slice(5, 7)}/${d.slice(2, 4)}`
-import { shortLegLabel, type Item } from '../model'
+import { shortLegLabel, type Item, type MetaOverrides } from '../model'
+import { familiesOf } from '../core/analysis'
+import { RATINGS, RatingSelect } from '../ratings'
+import type { Rating } from '../core/types'
 
 type SortKey = 'name' | 'trades' | 'netProfit' | 'maxDrawdown' | 'avgMonthly' | 'monthlyToDD' | 'winRate' | 'profitFactor' | 'worstDay'
 
@@ -25,10 +28,12 @@ interface Props {
   qtyOverrides: Record<string, number>
   setQty: (id: string, qty: number) => void
   onOpen: (key: string) => void
+  setMeta: (id: string, patch: MetaOverrides[string]) => void
 }
 
-export function Overview({ items, metrics, qtyOverrides, setQty, onOpen }: Props) {
+export function Overview({ items, metrics, qtyOverrides, setQty, onOpen, setMeta }: Props) {
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'monthlyToDD', dir: -1 })
+  const [filter, setFilter] = useState<Rating | 'all' | 'none'>('all')
 
   const val = (it: Item, k: SortKey): number | string => (k === 'name' ? it.name : (metrics.get(it.key)?.[k] ?? 0))
   const sorted = (list: Item[]) =>
@@ -64,7 +69,15 @@ export function Overview({ items, metrics, qtyOverrides, setQty, onOpen }: Props
     const meta = algoId ? library.meta[algoId] : null
     return (
       <tr key={it.key} onClick={() => onOpen(it.key)} className="clickable">
-        <td className="left name">{it.name}</td>
+        <td className="left name">
+          <div className="name-cell">
+            {meta && <RatingSelect meta={meta} onChange={(rating) => setMeta(meta.id, { rating })} />}
+            <span>{it.name}</span>
+          </div>
+          <small className="muted">
+            {meta ? (meta.algo ?? 'Algo-Familie fehlt') : `${familiesOf(library, it.legs).length} Algo-Slots · ${it.legs.length} Profile`}
+          </small>
+        </td>
         <td className="left">
           {meta ? (
             <span className="qty" onClick={(e) => e.stopPropagation()}>
@@ -93,11 +106,31 @@ export function Overview({ items, metrics, qtyOverrides, setQty, onOpen }: Props
     )
   }
 
-  const algos = items.filter((i) => i.kind === 'algo')
+  const algos = items.filter((i) => {
+    if (i.kind !== 'algo') return false
+    const r = library.meta[i.legs[0].strategyId]?.rating
+    return filter === 'all' || (filter === 'none' ? !r : r === filter)
+  })
   const stacks = items.filter((i) => i.kind === 'stack')
 
   return (
     <div className="card">
+      <div className="toolbar">
+        <span className="muted small">Rating</span>
+        <div className="segmented" role="group" aria-label="Rating-Filter">
+          {(
+            [
+              ['all', 'Alle'],
+              ...RATINGS.map((r) => [r.key, r.label]),
+              ['none', 'ohne'],
+            ] as [typeof filter, string][]
+          ).map(([k, l]) => (
+            <button key={k} className={filter === k ? 'active' : ''} onClick={() => setFilter(k)} title={RATINGS.find((r) => r.key === k)?.desc}>
+              {l}
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="table-wrap">
         <table className="grid">
           <thead>{head}</thead>
@@ -115,7 +148,7 @@ export function Overview({ items, metrics, qtyOverrides, setQty, onOpen }: Props
       </div>
       <p className="hint">
         Zeile anklicken für Details. Die Kontraktzahl der Strategien ist direkt in der Tabelle änderbar (gilt für die Einzelansicht, Stacks
-        haben eigene Mengen). Max DD = Höchststand bis Tiefpunkt inkl. offener Buchverluste; bei gleichzeitig offenen Trades werden die MAEs
+        haben eigene Mengen). Rating direkt am Namen wählen (wird im Browser gespeichert); Algo-Familie in der Detailansicht. Max DD = Höchststand bis Tiefpunkt inkl. offener Buchverluste; bei gleichzeitig offenen Trades werden die MAEs
         als gleichzeitig angenommen (Worst Case). Kosten: pro Kontrakt und Roundtrip abgezogen.
       </p>
     </div>

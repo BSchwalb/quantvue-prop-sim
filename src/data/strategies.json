@@ -7,7 +7,8 @@
     "defaultQty": 3,
     "costPerContract": 2,
     "file": "qorb_jn.csv",
-    "notes": "Export qorb_jn-backtest-trades-2026-10-21T02-23-48-755Z-rebuilt.csv"
+    "notes": "Export qorb_jn-backtest-trades-2026-10-21T02-23-48-755Z-rebuilt.csv",
+    "algo": "QORB"
   },
   {
     "id": "omega_es",
@@ -17,7 +18,8 @@
     "defaultQty": 10,
     "costPerContract": 2,
     "file": "omega_es.csv",
-    "notes": "Export e00b3725-omega_es-backtest-trades-2026-11-22T10-05-02-608Z.csv"
+    "notes": "Export e00b3725-omega_es-backtest-trades-2026-11-22T10-05-02-608Z.csv",
+    "algo": "Omega ES"
   },
   {
     "id": "omega_rty",
@@ -27,7 +29,8 @@
     "defaultQty": 3,
     "costPerContract": 2,
     "file": "omega_rty.csv",
-    "notes": "Export omega_rty_default-backtest-trades-2026-10-21T02-32-24-248Z-rebuilt.csv"
+    "notes": "Export omega_rty_default-backtest-trades-2026-10-21T02-32-24-248Z-rebuilt.csv",
+    "algo": "Omega RTY"
   },
   {
     "id": "bubbagump_3",
@@ -47,7 +50,8 @@
     "defaultQty": 1,
     "costPerContract": 2,
     "file": "profandy_qorb_deadeye.csv",
-    "notes": "Export 8b81691c-qorb-backtest-trades-2026-11-22T09-32-51-322Z.csv"
+    "notes": "Export 8b81691c-qorb-backtest-trades-2026-11-22T09-32-51-322Z.csv",
+    "algo": "QORB"
   },
   {
     "id": "profandy_optimus_zeus_prime",
@@ -57,7 +61,8 @@
     "defaultQty": 5,
     "costPerContract": 2,
     "file": "profandy_optimus_zeus_prime.csv",
-    "notes": "Export ede9ae2f-qzeus-backtest-trades-2026-11-22T10-08-12-568Z.csv"
+    "notes": "Export ede9ae2f-qzeus-backtest-trades-2026-11-22T10-08-12-568Z.csv",
+    "algo": "Q-Zeus"
   },
   {
     "id": "qorb_rhino",
@@ -67,7 +72,8 @@
     "defaultQty": 2,
     "costPerContract": 2,
     "file": "qorb_rhino.csv",
-    "notes": "Export c798e1e3-QORB_Rhino_2026-10-27-rebuilt.csv"
+    "notes": "Export c798e1e3-QORB_Rhino_2026-10-27-rebuilt.csv",
+    "algo": "QORB"
   },
   {
     "id": "jtn4_sharpshooter_qliquidity",
@@ -77,6 +83,7 @@
     "defaultQty": 1,
     "costPerContract": 2,
     "file": "jtn4_sharpshooter_qliquidity.csv",
-    "notes": "Export 44951edb-qliquidity-backtest-trades-2026-11-22T09-42-36-430Z.csv"
+    "notes": "Export 44951edb-qliquidity-backtest-trades-2026-11-22T09-42-36-430Z.csv",
+    "algo": "Q-Liquidity"
   }
 ]

@@ -2,7 +2,44 @@ import { useMemo } from 'react'
 import { buildSteps, groupByDay, scaleLegs, type DaySteps } from './core/equity'
 import { computeMetrics, type Metrics } from './core/metrics'
 import { clampPeriod, library } from './core/registry'
-import type { Leg, Period, Stack } from './core/types'
+import { DEFAULT_FLATTEN, flattenLibrary, type FlattenOpts, type FlattenReport } from './core/flatten'
+import type { Library } from './core/equity'
+import type { Leg, Period, Rating, Stack } from './core/types'
+
+/* ---------- Globale Einstellungen (werden von App bei jedem Render gesetzt) ---------- */
+
+let flatOpts: FlattenOpts = DEFAULT_FLATTEN
+export function setFlattenOpts(o: FlattenOpts) {
+  flatOpts = o
+}
+export const getFlattenOpts = () => flatOpts
+
+/** Rating/Algo-Familie aus strategies.json, überschreibbar im Browser */
+export type MetaOverrides = Record<string, { rating?: Rating | ''; algo?: string }>
+const ORIGINAL_META = Object.fromEntries(Object.values(library.meta).map((m) => [m.id, { rating: m.rating, algo: m.algo }]))
+export function applyMetaOverrides(ov: MetaOverrides) {
+  for (const m of Object.values(library.meta)) {
+    const o = ov[m.id]
+    const orig = ORIGINAL_META[m.id]
+    m.rating = o?.rating !== undefined ? o.rating || undefined : orig.rating
+    m.algo = o?.algo !== undefined ? o.algo.trim() || undefined : orig.algo
+  }
+}
+
+const flatCache = new Map<string, { lib: Library; report: FlattenReport }>()
+/** Flatten-Ergebnis für die Legs (hängt nur von den aktiven Algos ab, nicht von den Mengen) */
+export function flattenFor(legs: Leg[]): { lib: Library; report: FlattenReport } {
+  const ids = legs.filter((l) => l.qty > 0).map((l) => l.strategyId).sort()
+  const key = JSON.stringify([ids, flatOpts])
+  let r = flatCache.get(key)
+  if (!r) {
+    r = flattenLibrary(library, ids.map((strategyId) => ({ strategyId, qty: 1 })), flatOpts)
+    flatCache.set(key, r)
+  }
+  return r
+}
+/** Library für die Legs – bei mehreren Algos mit gegenseitigem Flatten auf gleichen Symbolen */
+export const libFor = (legs: Leg[]): Library => (legs.length > 1 && flatOpts.enabled ? flattenFor(legs).lib : library)
 
 export interface Item {
   key: string
@@ -22,7 +59,11 @@ export function shortLegLabel(l: Leg): string {
   return m ? `${l.qty}× ${m.instrument}` : '?'
 }
 
-export function buildItems(qtyOverrides: Record<string, number>, stacks: Stack[]): Item[] {
+/**
+ * `_deps` (Flatten-Einstellung, Meta-Overrides) nur, damit sich Items bei Änderungen neu aufbauen
+ * und alle abhängigen Berechnungen neu laufen.
+ */
+export function buildItems(qtyOverrides: Record<string, number>, stacks: Stack[], ..._deps: unknown[]): Item[] {
   const algos: Item[] = Object.values(library.meta).map((m) => ({
     key: `algo:${m.id}`,
     kind: 'algo',
@@ -39,7 +80,7 @@ export function buildItems(qtyOverrides: Record<string, number>, stacks: Stack[]
  */
 export function metricsFor(legs: Leg[], period: Period): Metrics {
   const p = clampPeriod(legs, period) ?? period
-  return computeMetrics(scaleLegs(library, legs, p), p)
+  return computeMetrics(scaleLegs(libFor(legs), legs, p), p)
 }
 
 /** Jahre (YYYY), in denen alle Algos der Legs Daten haben */
@@ -62,10 +103,10 @@ export function useMetrics(items: Item[], period: Period): Map<string, Metrics> 
 const daysCache = new Map<string, DaySteps[]>()
 /** Handelstage (DaySteps) über den gesamten Backtest, gecacht pro Leg-Kombination */
 export function daysFor(legs: Leg[]): DaySteps[] {
-  const key = JSON.stringify(legs)
+  const key = JSON.stringify([legs, legs.length > 1 ? flatOpts : null])
   let d = daysCache.get(key)
   if (!d) {
-    d = groupByDay(buildSteps(scaleLegs(library, legs)))
+    d = groupByDay(buildSteps(scaleLegs(libFor(legs), legs)))
     daysCache.set(key, d)
   }
   return d

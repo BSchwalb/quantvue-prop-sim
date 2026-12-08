@@ -7,7 +7,7 @@ import { clampPeriod, library } from '../core/registry'
 import type { Period } from '../core/types'
 import { pct, ratio, usd } from '../format'
 import { dpu, mcFor, n1, successRate, type McSettings } from '../mc'
-import type { Item } from '../model'
+import { libFor, type Item } from '../model'
 
 interface Props {
   item: Item
@@ -71,7 +71,7 @@ export function Optimizer({ item, period, cfg, rules, current, currentDD, onAppl
       return
     }
     const months = periodMonths(p)
-    const ev = makeEvaluator(library, ids, p)
+    const ev = makeEvaluator(libFor(item.legs), ids, p)
     const mkItem = (qty: number[]): Item => ({ ...item, key: `opt:${qty.join('-')}`, legs: ids.map((strategyId, i) => ({ strategyId, qty: qty[i] })) })
     const candidate = (qty: number[]): Candidate => {
       const r = ev.evaluate(qty)

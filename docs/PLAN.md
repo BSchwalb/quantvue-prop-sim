@@ -34,6 +34,12 @@ Account-Vorlage: Profit Target, Max DD (trailing), Buffer-Ziel, Kosten.
 - Wahrscheinlichkeiten und Verteilungen (Median, P10/P90) für Kosten, Dauer, Accounts pro Jahr
 - Vergleich/Ranking von Algos und Stacks für die Account-Strategie
 
+## Phase 5 – Ratings & Stack-Zusammenstellung ✅
+- Rating pro Backtest: **QV Official** (QuantVue-Konfiguration/Grundeinstellung), **Optimized** (wenige vernünftige Anpassungen), **Heavy Fitted** (viele/spitze Anpassungen – klein gewichten, beobachten). In `strategies.json` (`rating`) oder im Browser überschreibbar; Filter in der Übersicht
+- Algo-Familie (`algo`) für das Slot-Limit (Standard 4): alle Profile einer Familie belegen einen Slot
+- Gleiches Symbol (`core/flatten.ts`): Flatten-Exit (Zeit, Session-Ende, Invalidation …) schließt offene Trades anderer Algos auf demselben Symbol zum Exit-Preis; TP nie, Stop optional; Gegenrichtung nettet. Gilt global für alle Stacks, Vergleich mit/ohne im Stack-Builder
+- Stack-Builder (`core/analysis.ts`): Tabelle nach Backtest (Anteil, Korrelation zum Rest, Stack ohne diesen Algo), Korrelationsmatrix (Tages-P&L und Drawdown-Verlauf inkl. MAE), Empfehlungen für weitere Algos (Δ Monat/DD, DD-Zuwachs, Verhalten an Stack-Verlusttagen, gleichzeitig offen, Slot, Warnungen)
+
 ## Später
 - Mehrere Accounts parallel, Payout-Regeln, Daily Loss Limit, Consistency-Regeln
 - Speicherung geräteübergreifend (z. B. Neon/Upstash über Vercel)

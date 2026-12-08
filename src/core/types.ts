@@ -13,7 +13,17 @@ export interface StrategyMeta {
   /** Dateiname in src/data/strategies/ */
   file: string
   notes?: string
+  /** Vertrauens-Rating der Konfiguration */
+  rating?: Rating
+  /**
+   * Algo-Familie (Produkt), z. B. "QORB", "Omega NQ", "Q-Chronos".
+   * Alle Profile derselben Familie belegen zusammen nur einen Algo-Slot.
+   */
+  algo?: string
 }
+
+/** official = QV Official / Grundkonfiguration, optimized = vernünftig optimiert, heavy = Heavy Fitted */
+export type Rating = 'official' | 'optimized' | 'heavy'
 
 /** Ein Trade aus dem Backtest, Werte in Punkten pro 1 Kontrakt */
 export interface RawTrade {
@@ -31,6 +41,11 @@ export interface RawTrade {
   maePoints: number
   mfePoints: number
   exitReason: string
+  /** Preise (NaN, falls im Export nicht vorhanden) */
+  entryPrice: number
+  exitPrice: number
+  /** gesetzt, wenn der Trade durch einen anderen Algo auf demselben Symbol vorzeitig geschlossen wurde */
+  flattened?: 'exit' | 'netted'
 }
 
 /** Ein Algo mit Kontraktzahl als Teil eines Stacks */

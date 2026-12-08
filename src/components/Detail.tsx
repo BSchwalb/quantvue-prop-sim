@@ -2,7 +2,9 @@ import { useMemo } from 'react'
 import { Area, Bar, BarChart, CartesianGrid, Cell, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { Metrics } from '../core/metrics'
 import { fmtDate, fmtMonth, num2, pct, ratio, usd } from '../format'
-import { legLabel, metricsFor, yearsFor, type Item } from '../model'
+import { legLabel, metricsFor, yearsFor, type Item, type MetaOverrides } from '../model'
+import { library } from '../core/registry'
+import { RatingSelect } from '../ratings'
 
 export function Kpis({ m }: { m: Metrics }) {
   return (
@@ -167,7 +169,15 @@ export function YearTable({ item }: { item: Item }) {
   )
 }
 
-export function Detail({ item, m, onBack }: { item: Item; m: Metrics; onBack: () => void }) {
+interface DetailProps {
+  item: Item
+  m: Metrics
+  onBack: () => void
+  setMeta: (id: string, patch: MetaOverrides[string]) => void
+}
+
+export function Detail({ item, m, onBack, setMeta }: DetailProps) {
+  const meta = item.kind === 'algo' ? library.meta[item.legs[0].strategyId] : null
   return (
     <div className="card">
       <div className="detail-head">
@@ -177,6 +187,25 @@ export function Detail({ item, m, onBack }: { item: Item; m: Metrics; onBack: ()
         <div>
           <h2>{item.name}</h2>
           <div className="muted">{item.legs.map(legLabel).join('  +  ')}</div>
+          {meta && (
+            <div className="meta-edit">
+              <RatingSelect meta={meta} onChange={(rating) => setMeta(meta.id, { rating })} />
+              <label title="Profile derselben Algo-Familie belegen zusammen einen Algo-Slot">
+                Algo-Familie{' '}
+                <input
+                  list="algo-families"
+                  value={meta.algo ?? ''}
+                  placeholder={meta.name}
+                  onChange={(e) => setMeta(meta.id, { algo: e.target.value })}
+                />
+              </label>
+              <datalist id="algo-families">
+                {[...new Set(Object.values(library.meta).map((x) => x.algo).filter(Boolean))].map((a) => (
+                  <option key={a} value={a} />
+                ))}
+              </datalist>
+            </div>
+          )}
           <div className="muted small">
             Ausgewerteter Zeitraum: {fmtDate(m.period.from)} – {fmtDate(m.period.to)}
           </div>

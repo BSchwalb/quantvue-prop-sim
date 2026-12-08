@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Importiert einen QuantVue-Backtest-Export ins Repo.
 // Nutzung:
-//   node scripts/import-backtest.mjs --file <pfad.csv> --id <id> --name "<Name>" --instrument MNQ --qty 3 [--cost <$ pro Kontrakt, Standard: Micro 2 / Mini 20>] [--pointValue 2]
+//   node scripts/import-backtest.mjs --file <pfad.csv> --id <id> --name "<Name>" --instrument MNQ --qty 3 [--cost <$ pro Kontrakt, Standard: Micro 2 / Mini 20>] [--pointValue 2] [--algo "QORB"] [--rating official|optimized|heavy]
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -52,6 +52,16 @@ const entry = {
   notes: `Export ${path.basename(args.file)}`,
 }
 const idx = list.findIndex((s) => s.id === id)
+// Algo-Familie (Slot-Limit) und Rating: angegeben oder vom bisherigen Eintrag übernehmen
+const RATINGS = ['official', 'optimized', 'heavy']
+const algo = args.algo ?? (idx >= 0 ? list[idx].algo : undefined)
+const rating = args.rating ?? (idx >= 0 ? list[idx].rating : undefined)
+if (rating && !RATINGS.includes(rating)) {
+  console.error(`Unbekanntes Rating ${rating} – erlaubt: ${RATINGS.join(', ')}`)
+  process.exit(1)
+}
+if (algo) entry.algo = algo
+if (rating) entry.rating = rating
 if (idx >= 0) list[idx] = entry
 else list.push(entry)
 fs.writeFileSync(metaPath, JSON.stringify(list, null, 2) + '\n')

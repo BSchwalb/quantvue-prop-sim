@@ -7,7 +7,8 @@ import { StackBuilder } from './components/StackBuilder'
 import { AccountSim } from './components/AccountSim'
 import { MonteCarlo } from './components/MonteCarlo'
 import { useAccountRules } from './accounts'
-import { buildItems, useMetrics } from './model'
+import { applyMetaOverrides, buildItems, setFlattenOpts, useMetrics, type MetaOverrides } from './model'
+import { DEFAULT_FLATTEN, type FlattenOpts } from './core/flatten'
 import { usePersistent, useUserStacks } from './store'
 import { fmtDate } from './format'
 
@@ -37,10 +38,17 @@ export default function App() {
   const [selected, setSelected] = useState<string | null>(null)
   const acc = useAccountRules()
   const [simItemKey, setSimItemKey] = usePersistent<string>('qps.simItem', '')
+  const [flat, setFlat] = usePersistent<FlattenOpts>('qps.flatten', DEFAULT_FLATTEN)
+  const [metaOv, setMetaOv] = usePersistent<MetaOverrides>('qps.meta', {})
+  const [slotLimit, setSlotLimit] = usePersistent<number>('qps.slots', 4)
+  // globale Einstellungen vor allen Berechnungen setzen
+  setFlattenOpts(flat)
+  applyMetaOverrides(metaOv)
+  const setMeta = (id: string, patch: MetaOverrides[string]) => setMetaOv({ ...metaOv, [id]: { ...metaOv[id], ...patch } })
 
   const period = useMemo(() => presetPeriod(preset, custom), [preset, custom])
   const allStacks = useMemo(() => [...BUILTIN_STACKS, ...userStacks], [userStacks])
-  const items = useMemo(() => buildItems(qtyOverrides, allStacks), [qtyOverrides, allStacks])
+  const items = useMemo(() => buildItems(qtyOverrides, allStacks, flat, metaOv), [qtyOverrides, allStacks, flat, metaOv])
   const metrics = useMetrics(items, period)
   const selItem = items.find((i) => i.key === selected)
   const simItem = items.find((i) => i.key === simItemKey) ?? items[0]
@@ -98,13 +106,14 @@ export default function App() {
       <main>
         {tab === 'overview' &&
           (selItem && metrics.get(selItem.key) ? (
-            <Detail item={selItem} m={metrics.get(selItem.key)!} onBack={() => setSelected(null)} />
+            <Detail item={selItem} m={metrics.get(selItem.key)!} onBack={() => setSelected(null)} setMeta={setMeta} />
           ) : (
             <Overview
               items={items}
               metrics={metrics}
               qtyOverrides={qtyOverrides}
               setQty={(id, q) => setQtyOverrides({ ...qtyOverrides, [id]: q })}
+              setMeta={setMeta}
               onOpen={setSelected}
             />
           ))}
@@ -113,6 +122,11 @@ export default function App() {
             builtin={BUILTIN_STACKS}
             user={userStacks}
             period={period}
+            items={items}
+            flat={flat}
+            setFlat={setFlat}
+            slotLimit={slotLimit}
+            setSlotLimit={setSlotLimit}
             onSave={save}
             onDelete={remove}
             onImport={(list) => setStacks((prev) => [...prev.filter((p) => !list.some((l) => l.id === p.id)), ...list])}

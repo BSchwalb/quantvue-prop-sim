@@ -2,13 +2,23 @@ import { useMemo, useRef, useState } from 'react'
 import { library } from '../core/registry'
 import type { Period, Stack } from '../core/types'
 import { downloadJson } from '../store'
-import { metricsFor, shortLegLabel } from '../model'
+import { metricsFor, shortLegLabel, type Item } from '../model'
 import { EquityCharts, Kpis } from './Detail'
+import { familyOf } from '../core/analysis'
+import type { FlattenOpts } from '../core/flatten'
+import { RatingBadge } from '../ratings'
+import { StackInsights } from './StackInsights'
 
 interface Props {
   builtin: Stack[]
   user: Stack[]
   period: Period
+  /** nur als Abhängigkeit: ändert sich bei Rating/Algo-Familie/Flatten */
+  items: Item[]
+  flat: FlattenOpts
+  setFlat: (f: FlattenOpts) => void
+  slotLimit: number
+  setSlotLimit: (n: number) => void
   onSave: (s: Stack) => void
   onDelete: (id: string) => void
   onImport: (stacks: Stack[]) => void
@@ -24,7 +34,7 @@ function emptyStack(): Stack {
   }
 }
 
-export function StackBuilder({ builtin, user, period, onSave, onDelete, onImport }: Props) {
+export function StackBuilder({ builtin, user, period, items, flat, setFlat, slotLimit, setSlotLimit, onSave, onDelete, onImport }: Props) {
   const [draft, setDraft] = useState<Stack>(() => emptyStack())
   // Strategien, die im Entwurf aktiv sind (qty > 0); qty bleibt beim Abwählen erhalten
   const [enabled, setEnabled] = useState<Record<string, boolean>>(() =>
@@ -33,7 +43,16 @@ export function StackBuilder({ builtin, user, period, onSave, onDelete, onImport
   const fileRef = useRef<HTMLInputElement>(null)
 
   const activeLegs = useMemo(() => draft.legs.filter((l) => enabled[l.strategyId] && l.qty > 0), [draft, enabled])
-  const m = useMemo(() => metricsFor(activeLegs, period), [activeLegs, period])
+  // items als Abhängigkeit: Neuberechnung bei geänderter Flatten-Einstellung
+  const m = useMemo(() => metricsFor(activeLegs, period), [activeLegs, period, items])
+  const families = useMemo(() => {
+    const map = new Map<string, string[]>()
+    for (const l of activeLegs) {
+      const f = familyOf(library.meta[l.strategyId])
+      map.set(f, [...(map.get(f) ?? []), library.meta[l.strategyId].name])
+    }
+    return [...map]
+  }, [activeLegs, items])
   const isUserStack = user.some((u) => u.id === draft.id)
 
   const load = (s: Stack, asCopy: boolean) => {
@@ -122,6 +141,8 @@ export function StackBuilder({ builtin, user, period, onSave, onDelete, onImport
           <thead>
             <tr>
               <th className="left">Algo</th>
+              <th className="left">Rating</th>
+              <th className="left" title="Profile derselben Familie belegen zusammen einen Algo-Slot">Algo-Familie</th>
               <th className="left">Instrument</th>
               <th>Kontrakte</th>
             </tr>
@@ -141,6 +162,10 @@ export function StackBuilder({ builtin, user, period, onSave, onDelete, onImport
                       {meta.name}
                     </label>
                   </td>
+                  <td className="left">
+                    <RatingBadge rating={meta.rating} />
+                  </td>
+                  <td className="left muted">{meta.algo ?? <i title="In der Detailansicht festlegen">{meta.name}</i>}</td>
                   <td className="left muted">
                     {meta.instrument} · ${meta.pointValue}/Pkt
                   </td>
@@ -162,10 +187,46 @@ export function StackBuilder({ builtin, user, period, onSave, onDelete, onImport
             })}
           </tbody>
         </table>
+        <div className="slots">
+          <span className={families.length > slotLimit ? 'slot-count over' : 'slot-count'}>
+            Algo-Slots {families.length} / {slotLimit}
+          </span>
+          {families.map(([f, names]) => (
+            <span key={f} className="chip" title={names.join('\n')}>
+              {f}
+              {names.length > 1 && <b> ×{names.length}</b>}
+            </span>
+          ))}
+          <label className="muted small">
+            Limit{' '}
+            <input type="number" min={1} max={20} value={slotLimit} onChange={(e) => setSlotLimit(Math.max(1, Number(e.target.value) || 1))} />
+          </label>
+        </div>
+        <div className="flat-opts">
+          <label title="Algos auf demselben Symbol teilen sich die Position: ein Flatten-Exit (Zeit, Session-Ende, Invalidation …) schließt auch die offenen Trades der anderen Algos, ein Einstieg in Gegenrichtung nettet sie">
+            <input type="checkbox" checked={flat.enabled} onChange={(e) => setFlat({ ...flat, enabled: e.target.checked })} /> Gleiches Symbol: gegenseitiges
+            Flatten simulieren
+          </label>
+          <label className={flat.enabled ? '' : 'muted'} title="Take-Profit-Limits schließen nie fremde Trades. Stops nur, wenn aktiviert.">
+            <input type="checkbox" disabled={!flat.enabled} checked={flat.stopsFlatten} onChange={(e) => setFlat({ ...flat, stopsFlatten: e.target.checked })} />{' '}
+            Stop-Loss flattet ebenfalls
+          </label>
+          <span className="muted small">gilt für alle Stacks (Übersicht, Simulation, Monte Carlo)</span>
+        </div>
         {activeLegs.length ? (
           <>
             <Kpis m={m} />
             <EquityCharts m={m} height={220} />
+            <StackInsights
+              legs={activeLegs}
+              candidates={draft.legs.filter((l) => !enabled[l.strategyId])}
+              period={period}
+              flat={flat}
+              slotLimit={slotLimit}
+              deps={items}
+              onAdd={(id) => setEnabled({ ...enabled, [id]: true })}
+              onRemove={(id) => setEnabled({ ...enabled, [id]: false })}
+            />
           </>
         ) : (
           <p className="muted">Mindestens einen Algo auswählen.</p>

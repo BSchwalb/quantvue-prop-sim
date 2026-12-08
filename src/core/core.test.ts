@@ -42,7 +42,7 @@ describe('scaleLegs', () => {
   it('skaliert mit Qty, $/Punkt und Kosten', () => {
     const raw: RawTrade = {
       strategyId: 's', index: 1, direction: 'long', entryT: 0, exitT: 5, day: '2026-01-02',
-      exitDay: '2026-01-02', pnlPoints: 10, maePoints: -4, mfePoints: 12, exitReason: 'tp',
+      exitDay: '2026-01-02', pnlPoints: 10, maePoints: -4, mfePoints: 12, exitReason: 'tp', entryPrice: NaN, exitPrice: NaN,
     }
     const lib: Library = {
       meta: { s: { id: 's', name: 's', instrument: 'MNQ', pointValue: 2, defaultQty: 1, costPerContract: 2, file: '' } },
@@ -86,7 +86,7 @@ describe('echte Backtests', () => {
 describe('Datenbereich', () => {
   const t = (id: string, day: string): RawTrade => ({
     strategyId: id, index: 1, direction: 'long', entryT: 0, exitT: 1, day, exitDay: day,
-    pnlPoints: 1, maePoints: 0, mfePoints: 1, exitReason: 'tp',
+    pnlPoints: 1, maePoints: 0, mfePoints: 1, exitReason: 'tp', entryPrice: NaN, exitPrice: NaN,
   })
   const meta = (id: string) => ({ id, name: id, instrument: 'MNQ', pointValue: 2, defaultQty: 1, costPerContract: 2, file: '' })
   const lib: Library = {
