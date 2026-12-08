@@ -5,6 +5,7 @@ import { fmtDate, num2, pct, ratio, usd } from '../format'
 
 const shortMonth = (d: string) => `${d.slice(5, 7)}/${d.slice(2, 4)}`
 import { shortLegLabel, type Item } from '../model'
+import { SessionBadge } from './SessionWarning'
 
 type SortKey = 'name' | 'trades' | 'netProfit' | 'maxDrawdown' | 'avgMonthly' | 'monthlyToDD' | 'winRate' | 'profitFactor' | 'worstDay'
 
@@ -64,7 +65,9 @@ export function Overview({ items, metrics, qtyOverrides, setQty, onOpen }: Props
     const meta = algoId ? library.meta[algoId] : null
     return (
       <tr key={it.key} onClick={() => onOpen(it.key)} className="clickable">
-        <td className="left name">{it.name}</td>
+        <td className="left name">
+          {it.name} <SessionBadge legs={it.legs} period={m.trades ? m.period : undefined} />
+        </td>
         <td className="left">
           {meta ? (
             <span className="qty" onClick={(e) => e.stopPropagation()}>
@@ -116,7 +119,8 @@ export function Overview({ items, metrics, qtyOverrides, setQty, onOpen }: Props
       <p className="hint">
         Zeile anklicken für Details. Die Kontraktzahl der Strategien ist direkt in der Tabelle änderbar (gilt für die Einzelansicht, Stacks
         haben eigene Mengen). Max DD = Höchststand bis Tiefpunkt inkl. offener Buchverluste; bei gleichzeitig offenen Trades werden die MAEs
-        als gleichzeitig angenommen (Worst Case). Kosten: pro Kontrakt und Roundtrip abgezogen.
+        als gleichzeitig angenommen (Worst Case). Kosten: pro Kontrakt und Roundtrip abgezogen. ⚠ = Trades, die nicht bis 15:55 ET
+        geschlossen sind (über Nacht oder später) – Details in der Einzelansicht.
       </p>
     </div>
   )

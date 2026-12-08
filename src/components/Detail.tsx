@@ -3,6 +3,7 @@ import { Area, Bar, BarChart, CartesianGrid, Cell, ComposedChart, Line, Referenc
 import type { Metrics } from '../core/metrics'
 import { fmtDate, fmtMonth, num2, pct, ratio, usd } from '../format'
 import { legLabel, metricsFor, yearsFor, type Item } from '../model'
+import { SessionWarning } from './SessionWarning'
 
 export function Kpis({ m }: { m: Metrics }) {
   return (
@@ -182,6 +183,7 @@ export function Detail({ item, m, onBack }: { item: Item; m: Metrics; onBack: ()
           </div>
         </div>
       </div>
+      <SessionWarning legs={item.legs} period={m.period} />
       <Kpis m={m} />
       <YearTable item={item} />
       <EquityCharts m={m} />

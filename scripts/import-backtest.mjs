@@ -5,6 +5,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { checkCsv, report } from './check-flat.mjs'
 
 const POINT_VALUES = { ES: 50, MES: 5, NQ: 20, MNQ: 2, RTY: 50, M2K: 5, YM: 5, MYM: 0.5, GC: 100, MGC: 10, CL: 1000, MCL: 100 }
 const MICROS = new Set(['MES', 'MNQ', 'M2K', 'MYM', 'MGC', 'MCL'])
@@ -58,3 +59,6 @@ fs.writeFileSync(metaPath, JSON.stringify(list, null, 2) + '\n')
 
 const rows = csv.trim().split(/\r?\n/).length - 1
 console.log(`${idx >= 0 ? 'Aktualisiert' : 'Importiert'}: ${id} (${rows} Trades, ${instrument} × ${entry.defaultQty}, $${pointValue}/Pkt)`)
+
+// Flat-Regel: alle Trades bis 15:55 ET am Einstiegstag geschlossen?
+report(id, checkCsv(csv))
