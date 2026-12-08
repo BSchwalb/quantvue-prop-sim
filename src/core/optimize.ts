@@ -24,8 +24,9 @@ export function makeEvaluator(lib: Library, strategyIds: string[], period: Perio
     if (!meta || !trades) return
     for (const t of trades) {
       if (t.day < period.from || t.day > period.to) continue
-      const pnl = t.pnlPoints * meta.pointValue - meta.costPerContract
-      const mae = Math.min(t.maePoints * meta.pointValue - meta.costPerContract, pnl)
+      const s = t.size ?? 1
+      const pnl = s * (t.pnlPoints * meta.pointValue - meta.costPerContract)
+      const mae = Math.min(s * (t.maePoints * meta.pointValue - meta.costPerContract), pnl)
       evs.push({ t: t.entryT, open: true, leg, pnl, mae })
       evs.push({ t: t.exitT, open: false, leg, pnl, mae })
     }

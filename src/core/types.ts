@@ -41,6 +41,11 @@ export interface RawTrade {
   maePoints: number
   mfePoints: number
   exitReason: string
+  /**
+   * Positionsgröße, die der Algo im Backtest selbst gewählt hat (Spalte quantity, Standard 1).
+   * pnl/mae/mfe bleiben Punkte pro 1 Kontrakt; skaliert wird mit size × Leg.qty.
+   */
+  size: number
   /** Preise (NaN, falls im Export nicht vorhanden) */
   entryPrice: number
   exitPrice: number

@@ -6,7 +6,7 @@ import { library } from './registry'
 
 describe('Optimierer', () => {
   it('schnelle Auswertung = computeMetrics', () => {
-    const ids = ['qorb_rhino', 'omega_es', 'profandy_optimus_zeus_prime']
+    const ids = ['qorb_qv_trofe', 'rhino_omegaes_nostrongexp', 'qliq_qv_galgoom']
     const period = { from: '2025-01-01', to: '2026-11-20' }
     const ev = makeEvaluator(library, ids, period)
     for (const qty of [

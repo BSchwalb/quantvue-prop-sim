@@ -38,6 +38,7 @@ export function parseBacktestCsv(strategyId: string, csv: string): RawTrade[] {
       maePoints: Math.min(0, num(r.mae)),
       mfePoints: Math.max(0, num(r.mfe)),
       exitReason: r.exit_reason ?? '',
+      size: Number(r.quantity) > 0 ? Number(r.quantity) : 1,
       entryPrice: r.entry_price ? Number(r.entry_price) : NaN,
       exitPrice: r.exit_price ? Number(r.exit_price) : NaN,
     }

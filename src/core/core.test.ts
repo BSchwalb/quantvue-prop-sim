@@ -42,7 +42,7 @@ describe('scaleLegs', () => {
   it('skaliert mit Qty, $/Punkt und Kosten', () => {
     const raw: RawTrade = {
       strategyId: 's', index: 1, direction: 'long', entryT: 0, exitT: 5, day: '2026-01-02',
-      exitDay: '2026-01-02', pnlPoints: 10, maePoints: -4, mfePoints: 12, exitReason: 'tp', entryPrice: NaN, exitPrice: NaN,
+      exitDay: '2026-01-02', pnlPoints: 10, maePoints: -4, mfePoints: 12, exitReason: 'tp', size: 1, entryPrice: NaN, exitPrice: NaN,
     }
     const lib: Library = {
       meta: { s: { id: 's', name: 's', instrument: 'MNQ', pointValue: 2, defaultQty: 1, costPerContract: 2, file: '' } },
@@ -78,15 +78,23 @@ describe('Trades über Nacht', () => {
 
 describe('echte Backtests', () => {
   it('sind geladen', () => {
-    expect(Object.keys(library.meta).sort()).toEqual(['bubbagump_3', 'omega_es', 'omega_rty', 'profandy_optimus_zeus_prime', 'profandy_qorb_deadeye', 'jtn4_sharpshooter_qliquidity', 'qorb_jn', 'qorb_rhino'].sort())
-    expect(library.trades.qorb_jn.length).toBe(326)
+    expect(Object.keys(library.meta).sort()).toEqual(['qliq_qv_galgoom', 'qorb_qv_jn', 'qorb_qv_trofe', 'rhino_omegaes_nostrongexp'])
+    expect(library.trades.qorb_qv_jn.length).toBe(293)
+    // Trofe handelt selbst 1 oder 2 Kontrakte -> Größe wird übernommen
+    expect(new Set(library.trades.qorb_qv_trofe.map((t) => t.size))).toEqual(new Set([1, 2]))
+  })
+
+  it('skaliert mit der Positionsgröße des Backtests', () => {
+    const t = library.trades.qorb_qv_trofe.find((x) => x.size === 2)!
+    const [s] = scaleLegs(library, [{ strategyId: 'qorb_qv_trofe', qty: 3 }], { from: t.day, to: t.day })
+    expect(s.pnl).toBeCloseTo(t.pnlPoints * 20 * 6 - 20 * 6)
   })
 })
 
 describe('Datenbereich', () => {
   const t = (id: string, day: string): RawTrade => ({
     strategyId: id, index: 1, direction: 'long', entryT: 0, exitT: 1, day, exitDay: day,
-    pnlPoints: 1, maePoints: 0, mfePoints: 1, exitReason: 'tp', entryPrice: NaN, exitPrice: NaN,
+    pnlPoints: 1, maePoints: 0, mfePoints: 1, exitReason: 'tp', size: 1, entryPrice: NaN, exitPrice: NaN,
   })
   const meta = (id: string) => ({ id, name: id, instrument: 'MNQ', pointValue: 2, defaultQty: 1, costPerContract: 2, file: '' })
   const lib: Library = {

@@ -12,10 +12,12 @@ export function scaleLegs(lib: Library, legs: Leg[], period?: Period): ScaledTra
     const meta = lib.meta[leg.strategyId]
     const raw = lib.trades[leg.strategyId]
     if (!meta || !raw || leg.qty <= 0) continue
-    const k = meta.pointValue * leg.qty
-    const cost = meta.costPerContract * leg.qty
     for (const t of raw) {
       if (period && (t.day < period.from || t.day > period.to)) continue
+      // Kontrakte = Größe im Backtest × Kontraktzahl des Legs
+      const n = (t.size ?? 1) * leg.qty
+      const k = meta.pointValue * n
+      const cost = meta.costPerContract * n
       const pnl = t.pnlPoints * k - cost
       out.push({
         strategyId: t.strategyId,

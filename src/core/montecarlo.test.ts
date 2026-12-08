@@ -19,7 +19,7 @@ describe('Monte Carlo', () => {
   })
 
   it('Mischen erhält den Gesamtgewinn, Bootstrap hat Jahreslänge', () => {
-    const legs = [{ strategyId: 'omega_es', qty: 1 }]
+    const legs = [{ strategyId: 'rhino_omegaes_nostrongexp', qty: 1 }]
     const days = groupByDay(buildSteps(scaleLegs(library, legs, { from: '2026-01-01', to: '2026-11-13' })))
     const byDay = new Map(days.map((d) => [d.day, d]))
     const total = days.reduce((a, d) => a + d.pnl, 0)

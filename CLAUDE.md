@@ -21,7 +21,8 @@ Sprache der App und der Kommunikation: Deutsch.
 
 ## Konventionen
 
-- CSV-Werte (`pnl_points`, `mae`, `mfe`) sind Punkte pro 1 Kontrakt; Skalierung erfolgt über `Leg.qty × pointValue`.
+- CSV-Werte (`pnl_points`, `mae`, `mfe`) sind Punkte pro 1 Kontrakt; Skalierung erfolgt über `quantity` (Positionsgröße, die der Algo im Backtest selbst wählt, Standard 1) `× Leg.qty × pointValue`, Kosten ebenso pro Kontrakt.
+- Backtest-Exporte sind normalerweise Minis (NQ, ES …) – das Symbol steht im Dateinamen.
 - Max Drawdown = Höchststand (realisiert) bis Tiefpunkt inkl. offener Buchverluste (MAE). Überlappende Trades: MAEs werden als gleichzeitig angenommen (Worst Case).
 - Kernkennzahl: Ø Monatsgewinn / Max DD (immer inkl. MAE).
 - Mehrere Algos auf demselben Symbol: gegenseitiges Flatten (`src/core/flatten.ts`), global ein-/ausschaltbar im Stack-Builder.

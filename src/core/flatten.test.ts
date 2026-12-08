@@ -8,7 +8,7 @@ import type { RawTrade } from './types'
 const T0 = Date.UTC(2026, 0, 5) / 60000 // Montag 00:00
 const raw = (id: string, dir: 'long' | 'short', e: number, x: number, ep: number, xp: number, reason: string, mae = -50, mfe = 50): RawTrade => ({
   strategyId: id, index: e, direction: dir, entryT: T0 + e, exitT: T0 + x, day: '2026-01-05', exitDay: '2026-01-05',
-  pnlPoints: (xp - ep) * (dir === 'long' ? 1 : -1), maePoints: mae, mfePoints: mfe, exitReason: reason, entryPrice: ep, exitPrice: xp,
+  pnlPoints: (xp - ep) * (dir === 'long' ? 1 : -1), maePoints: mae, mfePoints: mfe, exitReason: reason, size: 1, entryPrice: ep, exitPrice: xp,
 })
 const meta = (id: string, instrument = 'MNQ') => ({ id, name: id, instrument, pointValue: 2, defaultQty: 1, costPerContract: 0, file: '' })
 const mk = (a: RawTrade[], b: RawTrade[], symB = 'MNQ'): Library => ({ meta: { a: meta('a'), b: meta('b', symB) }, trades: { a, b } })
@@ -61,10 +61,10 @@ describe('flattenLibrary', () => {
     expect(flattenLibrary(clamp, legs, ON).lib.trades.b[0].pnlPoints).toBe(-20)
   })
 
-  it('identische QORB-Profile auf MNQ: keine Änderung bei gleichen Exits', () => {
-    const l = [{ strategyId: 'qorb_jn', qty: 1 }, { strategyId: 'qorb_rhino', qty: 1 }]
+  it('zwei QORB-Profile auf NQ teilen sich das Symbol', () => {
+    const l = [{ strategyId: 'qorb_qv_jn', qty: 1 }, { strategyId: 'qorb_qv_trofe', qty: 1 }]
     const { report } = flattenLibrary(library, l, ON)
-    expect(report.sharedTrades).toBeGreaterThan(600)
+    expect(report.sharedTrades).toBe(733)
     expect(report.changes.length).toBeLessThan(report.sharedTrades)
   })
 })
@@ -88,13 +88,14 @@ describe('Analyse', () => {
     expect(d.dd).toEqual([10, 80, 50])
   })
 
-  it('erkennt nahezu identische Algos als stark korreliert', () => {
-    const a = analyzeStack(library, [{ strategyId: 'qorb_jn', qty: 1 }], [{ strategyId: 'qorb_rhino', qty: 1 }, { strategyId: 'omega_es', qty: 1 }],
+  it('zweites QORB-Profil: gleiches Symbol, kein neuer Slot, stärker korreliert als OmegaES', () => {
+    const a = analyzeStack(library, [{ strategyId: 'qorb_qv_jn', qty: 1 }], [{ strategyId: 'qorb_qv_trofe', qty: 1 }, { strategyId: 'rhino_omegaes_nostrongexp', qty: 1 }],
       { from: '2025-01-01', to: '2025-12-31' }, ON, 4)
-    const rhino = a.candidates.find((c) => c.leg.strategyId === 'qorb_rhino')!
-    const es = a.candidates.find((c) => c.leg.strategyId === 'omega_es')!
-    expect(rhino.corrPnl).toBeGreaterThan(0.7)
-    expect(rhino.sameSymbol).toBe(true)
-    expect(es.corrPnl).toBeLessThan(rhino.corrPnl)
+    const trofe = a.candidates.find((c) => c.leg.strategyId === 'qorb_qv_trofe')!
+    const es = a.candidates.find((c) => c.leg.strategyId === 'rhino_omegaes_nostrongexp')!
+    expect(trofe.sameSymbol).toBe(true)
+    expect(trofe.newSlot).toBe(false)
+    expect(es.newSlot).toBe(true)
+    expect(es.corrPnl).toBeLessThan(trofe.corrPnl)
   })
 })
