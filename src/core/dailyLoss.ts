@@ -136,11 +136,11 @@ export function sweepDailyLoss(trades: ScaledTrade[], period: Period, limits: nu
 
 /**
  * Vorschlag für den Prüfbereich: 50–100 % des Ø Max DD pro Jahr, höchstens bis zum größten Tagesverlust
- * (darüber löst das Limit nie aus), runde Schritte (ca. 6–11 Stufen)
+ * (darüber löst das Limit nie aus), runde Schritte (ca. 6–9 Stufen)
  */
 export function suggestRange(avgDD: number, worstDayLoss = Infinity): { from: number; to: number; step: number } {
   const to = Math.max(100, Math.round(Math.min(avgDD, Math.ceil(worstDayLoss / 100) * 100) / 100) * 100)
-  const raw = to / 2 / 10
+  const raw = to / 2 / 8
   const step = [25, 50, 100, 200, 250, 500, 1000].find((s) => s >= raw) ?? 1000
   const from = Math.max(step, Math.round(to / 2 / step) * step)
   return { from, to, step }
