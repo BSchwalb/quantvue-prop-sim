@@ -39,6 +39,21 @@ describe('checkFlatBy', () => {
     expect(r.late).toBe(0)
   })
 
+  it('Abend-Session (Tokyo): Einstieg ab 18:00 gehört zum nächsten Handelstag', () => {
+    const r = checkFlatBy([t('2024-02-18 20:40', '2024-02-19 03:20'), t('2024-01-25 18:56', '2024-01-25 19:12')])
+    expect(r.violations).toHaveLength(0)
+  })
+
+  it('Abend-Session: Halten über 15:55 bzw. 18:00 des Handelstags ist ein Verstoß', () => {
+    const r = checkFlatBy([t('2026-01-05 20:00', '2026-01-06 16:30'), t('2026-01-05 20:00', '2026-01-06 19:00')])
+    expect(r.late).toBe(1)
+    expect(r.overnight).toBe(1)
+  })
+
+  it('Einstieg kurz vor 18:00 ist noch der alte Handelstag', () => {
+    expect(checkFlatBy([t('2026-01-05 16:30', '2026-01-05 16:40')]).late).toBe(1)
+  })
+
   it('respektiert eine andere Flat-Zeit', () => {
     expect(checkFlatBy([t('2026-01-05 10:00', '2026-01-05 15:00')], '14:30').violations).toHaveLength(1)
   })

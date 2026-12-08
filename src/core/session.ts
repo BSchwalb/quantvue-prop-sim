@@ -6,6 +6,12 @@ import type { Leg, Period, RawTrade } from './types'
  */
 export const FLAT_BY = '15:55'
 
+/**
+ * Beginn des Futures-Handelstags (ET). Trades ab 18:00 (z. B. Tokyo-/London-Session) gehören
+ * zum Handelstag des nächsten Kalendertags und müssen erst dort bis FLAT_BY geschlossen sein.
+ */
+export const SESSION_OPEN = '18:00'
+
 /** "15:55" -> Minuten seit Mitternacht */
 export function hhmmToMinute(s: string): number {
   const [h, m] = s.split(':').map(Number)
@@ -24,7 +30,7 @@ const hhmm = (t: number) => {
 
 export interface SessionViolation {
   trade: RawTrade
-  /** über Nacht gehalten (Ausstieg an einem späteren Tag) */
+  /** über die tägliche Pause (ab 18:00 ET) hinaus gehalten */
   overnight: boolean
   /** Ausstiegszeit HH:MM */
   exitTime: string
@@ -39,15 +45,22 @@ export interface SessionCheck {
 }
 
 /**
- * Findet Trades, die nicht bis `flatBy` am Einstiegstag geschlossen sind:
- * Ausstieg an einem späteren Tag (über Nacht) oder am selben Tag nach `flatBy`.
+ * Findet Trades, die nicht bis `flatBy` ihres Handelstags geschlossen sind. Der Handelstag beginnt
+ * um 18:00 ET am Vortag: ein Einstieg um 20:15 hat bis 15:55 des nächsten Kalendertags Zeit.
+ * - nach `flatBy`, aber vor 18:00 → „nach 15:55“
+ * - ab 18:00 (in den nächsten Handelstag hinein) → „über Nacht“
  */
 export function checkFlatBy(trades: RawTrade[], flatBy: string = FLAT_BY): SessionCheck {
   const limit = hhmmToMinute(flatBy)
+  const open = hhmmToMinute(SESSION_OPEN)
   const violations: SessionViolation[] = []
   for (const t of trades) {
-    const overnight = t.exitDay !== t.day
-    if (overnight || minuteOfDay(t.exitT) > limit) violations.push({ trade: t, overnight, exitTime: hhmm(t.exitT) })
+    const midnight = t.entryT - minuteOfDay(t.entryT)
+    // Mitternacht des Handelstags: Einstiege ab 18:00 zählen zum nächsten Kalendertag
+    const tradingDay = minuteOfDay(t.entryT) >= open ? midnight + 1440 : midnight
+    if (t.exitT <= tradingDay + limit) continue
+    const overnight = t.exitT >= tradingDay + open
+    violations.push({ trade: t, overnight, exitTime: hhmm(t.exitT) })
   }
   const overnight = violations.filter((v) => v.overnight).length
   return { flatBy, trades: trades.length, violations, overnight, late: violations.length - overnight }

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Prüft einen QuantVue-Backtest-Export: sind alle Trades bis 15:55 ET am Einstiegstag geschlossen?
+// Prüft einen QuantVue-Backtest-Export: sind alle Trades bis 15:55 ET ihres Handelstags geschlossen?
+// Der Handelstag beginnt um 18:00 ET am Vortag (Tokyo-/London-Session zählt zum nächsten Tag).
 // Nutzung:
 //   node scripts/check-flat.mjs <pfad.csv> [weitere.csv ...] [--flat-by 15:55]
 // Gleiche Regel wie src/core/session.ts (FLAT_BY). Exit-Code 2, wenn Verstöße gefunden wurden.
@@ -8,6 +9,10 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const FLAT_BY = '15:55'
+export const SESSION_OPEN = '18:00'
+
+const toMin = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10), +s.slice(11, 13), +s.slice(14, 16)) / 60000
+const hm = (s) => +s.slice(0, 2) * 60 + +s.slice(3, 5)
 
 /** Liefert { trades, violations: [{ row, entry, exit, reason, overnight }] } */
 export function checkCsv(csv, flatBy = FLAT_BY) {
@@ -24,8 +29,12 @@ export function checkCsv(csv, flatBy = FLAT_BY) {
     const c = line.split(',')
     const entry = c[iEntry].trim()
     const exit = c[iExit].trim()
-    const overnight = exit.slice(0, 10) !== entry.slice(0, 10)
-    if (overnight || exit.slice(11, 16) > flatBy) {
+    const e = toMin(entry)
+    const midnight = e - (((e % 1440) + 1440) % 1440)
+    const tradingDay = entry.slice(11, 16) >= SESSION_OPEN ? midnight + 1440 : midnight
+    const x = toMin(exit)
+    const overnight = x >= tradingDay + hm(SESSION_OPEN)
+    if (x > tradingDay + hm(flatBy)) {
       violations.push({ row: iNr >= 0 ? c[iNr] : '', entry, exit, reason: iReason >= 0 ? c[iReason] : '', overnight })
     }
   }
@@ -36,7 +45,7 @@ export function checkCsv(csv, flatBy = FLAT_BY) {
 export function report(label, result, flatBy = FLAT_BY) {
   const v = result.violations
   if (!v.length) {
-    console.log(`✓ ${label}: alle ${result.trades} Trades bis ${flatBy} ET am Einstiegstag geschlossen`)
+    console.log(`✓ ${label}: alle ${result.trades} Trades bis ${flatBy} ET ihres Handelstags geschlossen`)
     return false
   }
   const overnight = v.filter((x) => x.overnight).length

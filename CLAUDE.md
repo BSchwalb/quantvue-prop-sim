@@ -14,7 +14,7 @@ Sprache der App und der Kommunikation: Deutsch.
    - Kosten pro Kontrakt und Roundtrip inkl. Slippage: **Micro $2, Mini $20** (Import-Skript setzt das automatisch), außer der User sagt etwas anderes
    - Bei Mini vs. Micro (z. B. RTY vs. M2K) im Zweifel nachfragen
    - **Rating** (`official` = QV Official, `optimized` = Optimized, `heavy` = Heavy Fitted) und **Algo-Familie** (z. B. QORB, Omega NQ, Q-Chronos – bestimmt den Algo-Slot)
-2. **Flat-Regel prüfen (Pflicht, sofort beim Upload, auch vor dem Import):** Alle Trades müssen am Einstiegstag bis **15:55 ET** geschlossen sein – keine Trades über Nacht, keine Ausstiege nach 15:55. Grund: Prop-Firmen schließen zwangsweise, Cash-Accounts hätten Overnight-Margin.
+2. **Flat-Regel prüfen (Pflicht, sofort beim Upload, auch vor dem Import):** Alle Trades müssen bis **15:55 ET ihres Handelstags** geschlossen sein – keine Trades über die tägliche Pause, keine Ausstiege nach 15:55. Der Handelstag beginnt um 18:00 ET am Vortag: Abend-Sessions (Tokyo, London) ab 18:00 sind erlaubt und zählen zum nächsten Tag. Grund: Prop-Firmen schließen zwangsweise, Cash-Accounts hätten Overnight-Margin.
    ```bash
    node scripts/check-flat.mjs <upload.csv>
    ```

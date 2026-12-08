@@ -78,7 +78,7 @@ describe('Trades über Nacht', () => {
 
 describe('echte Backtests', () => {
   it('sind geladen', () => {
-    expect(Object.keys(library.meta).sort()).toEqual(['qliq_qv_galgoom', 'qorb_qv_jn', 'qorb_qv_trofe', 'rhino_omegaes_nostrongexp'])
+    expect(Object.keys(library.meta).sort()).toEqual(['qkronos_jtn4_tokyo_nq', 'qkronos_tokyo_gunslinger_lukyluke', 'qliq_galgoom_coach', 'qliq_qv_galgoom', 'qorb_qv_jn', 'qorb_qv_trofe', 'rhino_omegaes_nostrongexp'])
     expect(library.trades.qorb_qv_jn.length).toBe(293)
     // Trofe handelt selbst 1 oder 2 Kontrakte -> Größe wird übernommen
     expect(new Set(library.trades.qorb_qv_trofe.map((t) => t.size))).toEqual(new Set([1, 2]))
