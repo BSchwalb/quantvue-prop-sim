@@ -57,7 +57,7 @@
     "file": "qliq_galgoom_coach.csv",
     "notes": "Export 2327f2d4-NQ_QLiquidity_Galgoom_Coach.csv",
     "algo": "Q-Liquidity",
-    "rating": "optimized"
+    "rating": "safe"
   },
   {
     "id": "qkronos_tokyo_gunslinger_lukyluke",

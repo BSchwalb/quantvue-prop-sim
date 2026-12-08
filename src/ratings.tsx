@@ -7,6 +7,11 @@ export const RATINGS: { key: Rating; label: string; desc: string }[] = [
     desc: 'Von QuantVue bereitgestellt bzw. Grundkonfiguration – höchstes Vertrauen, dass es auch im nächsten Jahr läuft',
   },
   {
+    key: 'safe',
+    label: 'Safe',
+    desc: 'Kein offizieller Algo, aber nur minimale Anpassungen – Risikoprofil zwischen QV Official und Optimized',
+  },
+  {
     key: 'optimized',
     label: 'Optimized',
     desc: 'Wenige, nachvollziehbare Anpassungen (z. B. ORB nur die ersten 25 statt 45 Minuten)',

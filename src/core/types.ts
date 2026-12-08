@@ -22,8 +22,11 @@ export interface StrategyMeta {
   algo?: string
 }
 
-/** official = QV Official / Grundkonfiguration, optimized = vernünftig optimiert, heavy = Heavy Fitted */
-export type Rating = 'official' | 'optimized' | 'heavy'
+/**
+ * official = QV Official / Grundkonfiguration, safe = minimale Anpassungen (zwischen Official und Optimized),
+ * optimized = vernünftig optimiert, heavy = Heavy Fitted
+ */
+export type Rating = 'official' | 'safe' | 'optimized' | 'heavy'
 
 /** Ein Trade aus dem Backtest, Werte in Punkten pro 1 Kontrakt */
 export interface RawTrade {
