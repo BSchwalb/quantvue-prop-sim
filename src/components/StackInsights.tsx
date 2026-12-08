@@ -13,6 +13,7 @@ interface Props {
   period: Period
   flat: FlattenOpts
   slotLimit: number
+  dll?: number
   /** ändert sich bei Rating/Algo-Familie */
   deps: unknown
   onAdd: (id: string) => void
@@ -43,10 +44,10 @@ const VERDICT: Record<CandidateStat['verdict'], { label: string; title: string }
   bad: { label: 'passt nicht', title: 'Monat/DD sinkt deutlich oder kein zusätzlicher Gewinn' },
 }
 
-export function StackInsights({ legs, candidates, period, flat, slotLimit, deps, onAdd, onRemove }: Props) {
+export function StackInsights({ legs, candidates, period, flat, slotLimit, dll, deps, onAdd, onRemove }: Props) {
   const a = useMemo(
-    () => analyzeStack(library, legs, candidates, period, flat, slotLimit),
-    [legs, candidates, period, flat, slotLimit, deps],
+    () => analyzeStack(library, legs, candidates, period, flat, slotLimit, dll),
+    [legs, candidates, period, flat, slotLimit, dll, deps],
   )
   const p = a.period
 

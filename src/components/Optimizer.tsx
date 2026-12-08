@@ -7,7 +7,7 @@ import { clampPeriod, library } from '../core/registry'
 import type { Period } from '../core/types'
 import { pct, ratio, usd } from '../format'
 import { dpu, mcFor, n1, successRate, type McSettings } from '../mc'
-import { libFor, type Item } from '../model'
+import { libFor, metricsFor, type Item } from '../model'
 
 interface Props {
   item: Item
@@ -100,13 +100,21 @@ export function Optimizer({ item, period, cfg, rules, current, currentDD, onAppl
     const byProfit = [...fit].sort((a, b) => b.perMonth - a.perMonth).slice(0, MC_CANDIDATES)
     const byFactor = [...fit].sort((a, b) => b.factor - a.factor).slice(0, MC_CANDIDATES)
     const top = [...new Set([...byProfit, ...byFactor])]
+    // Daily Loss Limit ist nicht linear in der Kontraktzahl: Vorauswahl ohne Limit, Kandidaten exakt nachrechnen
+    const exact = (c: Candidate) => {
+      if (!item.dll) return c
+      const m = metricsFor(mkItem(c.qty).legs, p, item.dll)
+      const perMonth = m.netProfit / months
+      return { ...c, netProfit: m.netProfit, maxDrawdown: m.maxDrawdown, perMonth, factor: m.maxDrawdown > 0 ? perMonth / m.maxDrawdown : 0 }
+    }
+    for (let i = 0; i < top.length; i++) top[i] = exact(top[i])
     for (let i = 0; i < top.length; i++) {
       setStatus(`Monte Carlo für die besten Kandidaten … ${i + 1} / ${top.length}`)
       await tick()
       if (id !== runId.current) return
       top[i].mc = mcFor(mkItem(top[i].qty), period, cfg, rules)
     }
-    const base = candidate(current)
+    const base = exact(candidate(current))
     base.mc = mcFor(mkItem(current), period, cfg, rules)
     setResult({
       key: resultKey,
@@ -115,7 +123,8 @@ export function Optimizer({ item, period, cfg, rules, current, currentDD, onAppl
       info:
         `${combos.length.toLocaleString('de-DE')} Kombinationen geprüft (0–${max.join(' / ')} Kontrakte` +
         `${step > 1 ? `, in ${step}er-Schritten` : ''}), ${fit.length.toLocaleString('de-DE')} innerhalb des Budgets, ` +
-        `davon die ${top.length} besten nach Gewinn/Monat bzw. Faktor per Monte Carlo bewertet.`,
+        `davon die ${top.length} besten nach Gewinn/Monat bzw. Faktor per Monte Carlo bewertet.` +
+        (item.dll ? ` Vorauswahl ohne Daily Loss Limit, Kandidaten mit Limit ${item.dll} $ nachgerechnet.` : ''),
     })
     setStatus('')
     setRunning(false)

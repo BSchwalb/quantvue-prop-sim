@@ -38,8 +38,8 @@ export function MonteCarlo({ items, period, item, setItemKey, acc }: Props) {
   }, [item, qtyOv])
   const active = variant ?? item
   // historische Kennzahlen (gewählter Zeitraum) für Original und Anpassung
-  const histBase = useMemo(() => metricsFor(item.legs, period), [item, period])
-  const histActive = useMemo(() => (variant ? metricsFor(variant.legs, period) : histBase), [variant, histBase, period])
+  const histBase = useMemo(() => metricsFor(item.legs, period, item.dll), [item, period])
+  const histActive = useMemo(() => (variant ? metricsFor(variant.legs, period, variant.dll) : histBase), [variant, histBase, period])
   const currentQty = item.legs.map((l) => qtyOv[l.strategyId] ?? l.qty)
 
   const baseMc = useMemo(() => mcFor(item, period, cfg, rules), [item, period, cfg, rules])

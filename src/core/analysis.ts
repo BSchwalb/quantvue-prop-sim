@@ -1,14 +1,20 @@
 import { buildSteps, scaleLegs, type Library } from './equity'
 import { flattenLibrary, type FlattenOpts } from './flatten'
+import { applyDailyLossLimit } from './dailyLoss'
 import { computeMetrics, type Metrics } from './metrics'
 import { clampPeriod } from './registry'
 import type { Leg, Period, ScaledTrade, StrategyMeta } from './types'
 
 /** Kennzahlen eines Leg-Sets im Zeitraum (auf den Datenbereich beschränkt, ggf. mit Flatten) */
-export function evalLegs(lib: Library, legs: Leg[], period: Period, flat: FlattenOpts): Metrics {
+export function evalLegs(lib: Library, legs: Leg[], period: Period, flat: FlattenOpts, dll?: number): Metrics {
   const p = clampPeriod(legs, period, lib) ?? period
+  return computeMetrics(stackTrades(lib, legs, p, flat, dll), p)
+}
+
+/** Trades eines Leg-Sets: Flatten bei gleichem Symbol, danach accountweites Daily Loss Limit */
+export function stackTrades(lib: Library, legs: Leg[], p: Period, flat: FlattenOpts, dll?: number): ScaledTrade[] {
   const fl = legs.length > 1 ? flattenLibrary(lib, legs, flat).lib : lib
-  return computeMetrics(scaleLegs(fl, legs, p), p)
+  return applyDailyLossLimit(scaleLegs(fl, legs, p), dll).trades
 }
 
 export interface Daily {
@@ -185,6 +191,7 @@ export function analyzeStack(
   period: Period,
   flat: FlattenOpts,
   slotLimit: number,
+  dll?: number,
 ): StackAnalysis {
   const families = familiesOf(lib, legs)
   const p = legs.length ? clampPeriod(legs, period, lib) : null
@@ -195,17 +202,17 @@ export function analyzeStack(
   const matrix: StackAnalysis['matrix'] = { ids: legs.map((l) => l.strategyId), pnl: [], dd: [] }
   if (p) {
     const fl = legs.length > 1 ? flattenLibrary(lib, legs, flat) : { lib, report: null }
-    const stackTrades = scaleLegs(fl.lib, legs, p)
-    const fm = computeMetrics(stackTrades, p)
+    const all = applyDailyLossLimit(scaleLegs(fl.lib, legs, p), dll).trades
+    const fm = computeMetrics(all, p)
     full = snap(fm)
     const daily = legs.map((l) => dailyRisk(solo(lib, l, p), p))
     matrix.pnl = legs.map((_, i) => legs.map((_, j) => (i === j ? 1 : pearson(daily[i].pnl, daily[j].pnl))))
     matrix.dd = legs.map((_, i) => legs.map((_, j) => (i === j ? 1 : pearson(daily[i].dd, daily[j].dd))))
     legs.forEach((l, i) => {
-      const mine = stackTrades.filter((t) => t.strategyId === l.strategyId)
+      const mine = all.filter((t) => t.strategyId === l.strategyId)
       const net = mine.reduce((s, t) => s + t.pnl, 0)
       const rest = legs.filter((_, j) => j !== i)
-      const restTrades = rest.length ? scaleLegs(rest.length > 1 ? flattenLibrary(lib, rest, flat).lib : lib, rest, p) : []
+      const restTrades = rest.length ? stackTrades(lib, rest, p, flat, dll) : []
       const restDaily = dailyRisk(restTrades, p)
       members.push({
         leg: l,
@@ -230,12 +237,12 @@ export function analyzeStack(
     const all = [...legs, c]
     const cp = clampPeriod(all, period, lib)
     if (!cp) continue
-    const baseM = legs.length ? evalLegs(lib, legs, cp, flat) : null
-    const withM = evalLegs(lib, all, cp, flat)
+    const baseM = legs.length ? evalLegs(lib, legs, cp, flat, dll) : null
+    const withM = evalLegs(lib, all, cp, flat, dll)
     const candTrades = solo(lib, c, cp)
     const soloM = computeMetrics(candTrades, cp)
-    const stackTrades = legs.length ? scaleLegs(legs.length > 1 ? flattenLibrary(lib, legs, flat).lib : lib, legs, cp) : []
-    const sd = dailyRisk(stackTrades, cp)
+    const st = legs.length ? stackTrades(lib, legs, cp, flat, dll) : []
+    const sd = dailyRisk(st, cp)
     const cd = dailyRisk(candTrades, cp)
     const base = baseM ? snap(baseM) : { netProfit: 0, avgMonthly: 0, maxDrawdown: 0, monthlyToDD: 0 }
     const w = snap(withM)
@@ -244,7 +251,7 @@ export function analyzeStack(
     const exceedsSlots = newSlot && families.length >= slotLimit
     const corrPnl = legs.length ? pearson(cd.pnl, sd.pnl) : 0
     const corrDD = legs.length ? pearson(cd.dd, sd.dd) : 0
-    const overlap = timeOverlap(candTrades, stackTrades)
+    const overlap = timeOverlap(candTrades, st)
     const sameSymbol = symbols.has(meta.instrument)
     const ddAbsorb = soloM.maxDrawdown > 0 ? (w.maxDrawdown - base.maxDrawdown) / soloM.maxDrawdown : 0
     const warnings: string[] = []

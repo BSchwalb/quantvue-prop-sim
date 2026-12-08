@@ -4,6 +4,7 @@ import { computeMetrics, type Metrics } from './core/metrics'
 import { clampPeriod, library } from './core/registry'
 import { DEFAULT_FLATTEN, flattenLibrary, type FlattenOpts, type FlattenReport } from './core/flatten'
 import type { Library } from './core/equity'
+import { applyDailyLossLimit } from './core/dailyLoss'
 import type { Leg, Period, Rating, Stack } from './core/types'
 
 /* ---------- Globale Einstellungen (werden von App bei jedem Render gesetzt) ---------- */
@@ -47,6 +48,8 @@ export interface Item {
   name: string
   legs: Leg[]
   stack?: Stack
+  /** Daily Loss Limit des Stacks in $ */
+  dll?: number
 }
 
 export function legLabel(l: Leg): string {
@@ -70,7 +73,7 @@ export function buildItems(qtyOverrides: Record<string, number>, stacks: Stack[]
     name: m.name,
     legs: [{ strategyId: m.id, qty: qtyOverrides[m.id] ?? m.defaultQty }],
   }))
-  const st: Item[] = stacks.map((s) => ({ key: `stack:${s.id}`, kind: 'stack', name: s.name, legs: s.legs, stack: s }))
+  const st: Item[] = stacks.map((s) => ({ key: `stack:${s.id}`, kind: 'stack', name: s.name, legs: s.legs, stack: s, dll: s.dailyLossLimit || undefined }))
   return [...algos, ...st]
 }
 
@@ -78,9 +81,9 @@ export function buildItems(qtyOverrides: Record<string, number>, stacks: Stack[]
  * Kennzahlen im Zeitraum – beschränkt auf den Bereich, in dem alle Algos Daten haben,
  * damit z. B. Ø/Monat bei „Gesamt“ nicht durch Monate ohne Backtest verwässert wird.
  */
-export function metricsFor(legs: Leg[], period: Period): Metrics {
+export function metricsFor(legs: Leg[], period: Period, dll?: number): Metrics {
   const p = clampPeriod(legs, period) ?? period
-  return computeMetrics(scaleLegs(libFor(legs), legs, p), p)
+  return computeMetrics(applyDailyLossLimit(scaleLegs(libFor(legs), legs, p), dll).trades, p)
 }
 
 /** Jahre (YYYY), in denen alle Algos der Legs Daten haben */
@@ -95,18 +98,18 @@ export function yearsFor(legs: Leg[]): string[] {
 export function useMetrics(items: Item[], period: Period): Map<string, Metrics> {
   return useMemo(() => {
     const map = new Map<string, Metrics>()
-    for (const it of items) map.set(it.key, metricsFor(it.legs, period))
+    for (const it of items) map.set(it.key, metricsFor(it.legs, period, it.dll))
     return map
   }, [items, period])
 }
 
 const daysCache = new Map<string, DaySteps[]>()
 /** Handelstage (DaySteps) über den gesamten Backtest, gecacht pro Leg-Kombination */
-export function daysFor(legs: Leg[]): DaySteps[] {
-  const key = JSON.stringify([legs, legs.length > 1 ? flatOpts : null])
+export function daysFor(legs: Leg[], dll?: number): DaySteps[] {
+  const key = JSON.stringify([legs, legs.length > 1 ? flatOpts : null, dll ?? null])
   let d = daysCache.get(key)
   if (!d) {
-    d = groupByDay(buildSteps(scaleLegs(libFor(legs), legs)))
+    d = groupByDay(buildSteps(applyDailyLossLimit(scaleLegs(libFor(legs), legs), dll).trades))
     daysCache.set(key, d)
   }
   return d

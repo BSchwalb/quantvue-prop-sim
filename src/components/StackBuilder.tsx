@@ -8,6 +8,8 @@ import { familyOf } from '../core/analysis'
 import type { FlattenOpts } from '../core/flatten'
 import { RatingBadge } from '../ratings'
 import { StackInsights } from './StackInsights'
+import { DailyLossCheck } from './DailyLossCheck'
+import { usd } from '../format'
 
 interface Props {
   builtin: Stack[]
@@ -44,7 +46,7 @@ export function StackBuilder({ builtin, user, period, items, flat, setFlat, slot
 
   const activeLegs = useMemo(() => draft.legs.filter((l) => enabled[l.strategyId] && l.qty > 0), [draft, enabled])
   // items als Abhängigkeit: Neuberechnung bei geänderter Flatten-Einstellung
-  const m = useMemo(() => metricsFor(activeLegs, period), [activeLegs, period, items])
+  const m = useMemo(() => metricsFor(activeLegs, period, draft.dailyLossLimit), [activeLegs, period, items, draft.dailyLossLimit])
   const families = useMemo(() => {
     const map = new Map<string, string[]>()
     for (const l of activeLegs) {
@@ -61,10 +63,11 @@ export function StackBuilder({ builtin, user, period, items, flat, setFlat, slot
       return { strategyId: meta.id, qty: leg?.qty ?? meta.defaultQty }
     })
     setEnabled(Object.fromEntries(Object.keys(library.meta).map((id) => [id, s.legs.some((l) => l.strategyId === id)])))
-    setDraft({ id: asCopy ? newId() : s.id, name: asCopy ? `${s.name} (Kopie)` : s.name, legs })
+    setDraft({ id: asCopy ? newId() : s.id, name: asCopy ? `${s.name} (Kopie)` : s.name, legs, dailyLossLimit: s.dailyLossLimit })
   }
 
-  const save = () => onSave({ id: draft.id, name: draft.name.trim() || 'Stack', legs: activeLegs })
+  const save = () =>
+    onSave({ id: draft.id, name: draft.name.trim() || 'Stack', legs: activeLegs, ...(draft.dailyLossLimit ? { dailyLossLimit: draft.dailyLossLimit } : {}) })
 
   const importFile = async (f: File) => {
     try {
@@ -96,7 +99,8 @@ export function StackBuilder({ builtin, user, period, items, flat, setFlat, slot
             <li key={s.id} className={s.id === draft.id ? 'active' : ''}>
               <div>
                 <b>{s.name}</b>
-                <small className="muted">{s.legs.map(shortLegLabel).join(' + ')} · im Browser</small>
+                <small className="muted">{s.legs.map(shortLegLabel).join(' + ')}
+                  {s.dailyLossLimit ? ` · DLL ${usd(s.dailyLossLimit)}` : ''} · im Browser</small>
               </div>
               <span className="row-actions">
                 <button className="ghost" onClick={() => load(s, false)}>
@@ -197,8 +201,19 @@ export function StackBuilder({ builtin, user, period, items, flat, setFlat, slot
               {names.length > 1 && <b> ×{names.length}</b>}
             </span>
           ))}
+          <label className="dll-input" title="Accountweites Daily Loss Limit (Tradovate): bei Erreichen werden alle Trades geschlossen, Rest des Tages gesperrt">
+            Daily Loss Limit ${' '}
+            <input
+              type="number"
+              min={0}
+              step={50}
+              placeholder="ohne"
+              value={draft.dailyLossLimit ?? ''}
+              onChange={(e) => setDraft({ ...draft, dailyLossLimit: Number(e.target.value) > 0 ? Number(e.target.value) : undefined })}
+            />
+          </label>
           <label className="muted small">
-            Limit{' '}
+            Slot-Limit{' '}
             <input type="number" min={1} max={20} value={slotLimit} onChange={(e) => setSlotLimit(Math.max(1, Number(e.target.value) || 1))} />
           </label>
         </div>
@@ -217,7 +232,15 @@ export function StackBuilder({ builtin, user, period, items, flat, setFlat, slot
           <>
             <Kpis m={m} />
             <EquityCharts m={m} height={220} />
+            <DailyLossCheck
+              legs={activeLegs}
+              period={period}
+              flat={flat}
+              dll={draft.dailyLossLimit}
+              onApply={(limit) => setDraft({ ...draft, dailyLossLimit: limit })}
+            />
             <StackInsights
+              dll={draft.dailyLossLimit}
               legs={activeLegs}
               candidates={draft.legs.filter((l) => !enabled[l.strategyId])}
               period={period}

@@ -31,7 +31,7 @@ export function poolFor(item: Item, period: Period): string[] {
 
 export function mcFor(item: Item, period: Period, cfg: McSettings, rules: AccountRules): McResult {
   const pool = poolFor(item, period)
-  const byDay = new Map(daysFor(item.legs).map((d) => [d.day, d]))
+  const byDay = new Map(daysFor(item.legs, item.dll).map((d) => [d.day, d]))
   return runMonteCarlo(byDay, pool, pool.length ? pathsFor(pool.length, cfg) : [], rules)
 }
 

@@ -9,10 +9,10 @@ import { AccountEquity } from './AccountEquity'
 import { fmtDate, num2, pct, usd } from '../format'
 import { daysFor, shortLegLabel, type Item } from '../model'
 
-function runFor(legs: Leg[], rules: AccountRules, selected: Period, withTrace = false): { sum: CampaignSummary; roll: RollingSummary; trace: TraceRow[] } {
+function runFor(legs: Leg[], dll: number | undefined, rules: AccountRules, selected: Period, withTrace = false): { sum: CampaignSummary; roll: RollingSummary; trace: TraceRow[] } {
   // nur den Bereich simulieren, in dem alle Algos Daten haben
   const period = clampPeriod(legs, selected) ?? selected
-  const all = daysFor(legs)
+  const all = daysFor(legs, dll)
   const inPeriod = all.filter((d) => d.day >= period.from && d.day <= period.to)
   const trace: TraceRow[] = []
   const runs = simulateCampaign(inPeriod, rules, withTrace ? { trace } : {})
@@ -39,9 +39,9 @@ interface Props {
 export function AccountSim({ items, period: selected, item, setItemKey, acc }: Props) {
   const period = clampPeriod(item.legs, selected) ?? selected
   const { rules } = acc
-  const { sum, roll, trace } = useMemo(() => runFor(item.legs, rules, selected, true), [item, rules, selected])
+  const { sum, roll, trace } = useMemo(() => runFor(item.legs, item.dll, rules, selected, true), [item, rules, selected])
   const compare = useMemo(
-    () => items.map((it) => ({ it, ...runFor(it.legs, rules, selected) })).sort((a, b) => b.sum.unlocksPerMonth - a.sum.unlocksPerMonth),
+    () => items.map((it) => ({ it, ...runFor(it.legs, it.dll, rules, selected) })).sort((a, b) => b.sum.unlocksPerMonth - a.sum.unlocksPerMonth),
     [items, rules, selected],
   )
 

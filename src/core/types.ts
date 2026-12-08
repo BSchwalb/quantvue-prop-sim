@@ -58,6 +58,8 @@ export interface Stack {
   id: string
   name: string
   legs: Leg[]
+  /** Daily Loss Limit in $ (accountweit, z. B. Tradovate) – leer = ohne */
+  dailyLossLimit?: number
   /** true = im Repo hinterlegt, false = im Browser angelegt */
   builtin?: boolean
 }

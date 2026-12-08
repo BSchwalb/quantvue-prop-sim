@@ -75,7 +75,7 @@ export function Overview({ items, metrics, qtyOverrides, setQty, onOpen, setMeta
             <span>{it.name}</span>
           </div>
           <small className="muted">
-            {meta ? (meta.algo ?? 'Algo-Familie fehlt') : `${familiesOf(library, it.legs).length} Algo-Slots · ${it.legs.length} Profile`}
+            {meta ? (meta.algo ?? 'Algo-Familie fehlt') : `${familiesOf(library, it.legs).length} Algo-Slots · ${it.legs.length} Profile${it.dll ? ` · DLL ${usd(it.dll)}` : ''}`}
           </small>
         </td>
         <td className="left">

@@ -118,8 +118,8 @@ export function MonthlyChart({ m }: { m: Metrics }) {
 export function YearTable({ item }: { item: Item }) {
   const rows = useMemo(() => {
     const years = yearsFor(item.legs)
-    const list = years.map((y) => ({ label: y, m: metricsFor(item.legs, { from: `${y}-01-01`, to: `${y}-12-31` }) }))
-    if (years.length > 1) list.push({ label: 'Gesamt', m: metricsFor(item.legs, { from: '0000-01-01', to: '9999-12-31' }) })
+    const list = years.map((y) => ({ label: y, m: metricsFor(item.legs, { from: `${y}-01-01`, to: `${y}-12-31` }, item.dll) }))
+    if (years.length > 1) list.push({ label: 'Gesamt', m: metricsFor(item.legs, { from: '0000-01-01', to: '9999-12-31' }, item.dll) })
     return list
   }, [item])
   return (
@@ -187,6 +187,7 @@ export function Detail({ item, m, onBack, setMeta }: DetailProps) {
         <div>
           <h2>{item.name}</h2>
           <div className="muted">{item.legs.map(legLabel).join('  +  ')}</div>
+          {item.dll && <div className="muted small">Daily Loss Limit {usd(item.dll)} (accountweit)</div>}
           {meta && (
             <div className="meta-edit">
               <RatingSelect meta={meta} onChange={(rating) => setMeta(meta.id, { rating })} />

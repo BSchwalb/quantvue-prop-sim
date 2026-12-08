@@ -40,6 +40,11 @@ Account-Vorlage: Profit Target, Max DD (trailing), Buffer-Ziel, Kosten.
 - Gleiches Symbol (`core/flatten.ts`): Flatten-Exit (Zeit, Session-Ende, Invalidation …) schließt offene Trades anderer Algos auf demselben Symbol zum Exit-Preis; TP nie, Stop optional; Gegenrichtung nettet. Gilt global für alle Stacks, Vergleich mit/ohne im Stack-Builder
 - Stack-Builder (`core/analysis.ts`): Tabelle nach Backtest (Anteil, Korrelation zum Rest, Stack ohne diesen Algo), Korrelationsmatrix (Tages-P&L und Drawdown-Verlauf inkl. MAE), Empfehlungen für weitere Algos (Δ Monat/DD, DD-Zuwachs, Verhalten an Stack-Verlusttagen, gleichzeitig offen, Slot, Warnungen)
 
+## Phase 6 – Daily Loss Limit pro Stack ✅
+- Accountweit wie bei Tradovate (`core/dailyLoss.ts`): Tagesverlust ab Tagesbeginn (realisiert + offene MAE) erreicht das Limit → alle Trades sofort geschlossen, Rest des Tages gesperrt; Liquidation genau beim Limit
+- Im Stack gespeichert (`dailyLossLimit`), wirkt in Übersicht, Detail, Account-Simulation, Monte Carlo und Optimierer (dort Vorauswahl ohne Limit, Kandidaten exakt nachgerechnet)
+- Stack-Builder: „Daily Loss Limit prüfen“ rechnet einen Bereich durch (Vorschlag 50–100 % des Ø Max DD pro Jahr), Bewertung besser/schlechter, Robustheit pro Jahr, Empfehlung übernehmen
+
 ## Später
-- Mehrere Accounts parallel, Payout-Regeln, Daily Loss Limit, Consistency-Regeln
+- Mehrere Accounts parallel, Payout-Regeln, Consistency-Regeln
 - Speicherung geräteübergreifend (z. B. Neon/Upstash über Vercel)

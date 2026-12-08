@@ -645,3 +645,41 @@ button.small {
   font-size: 12px;
   margin: 8px 0 4px;
 }
+
+/* ---------- Daily Loss Limit ---------- */
+.dll-input input {
+  width: 80px;
+  padding: 2px 6px;
+}
+.dll-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.dll-range {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+}
+.dll-range input {
+  width: 72px;
+  padding: 2px 6px;
+}
+.dll-pick {
+  margin: 10px 0 6px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--pos) 10%, transparent);
+}
+.dll-pick.none {
+  background: var(--bg);
+  color: var(--muted);
+}
+.grid tr.picked td {
+  background: color-mix(in srgb, var(--pos) 9%, transparent);
+}
+.grid tr.current td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
