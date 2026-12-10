@@ -105,7 +105,7 @@ export function DailyLossCheck({ legs, period, flat, dll, onApply }: Props) {
             )}
           </p>
           <div className="table-wrap">
-            <table className="grid compact">
+            <table className="grid compact stacked">
               <thead>
                 <tr>
                   <th className="left">Limit</th>

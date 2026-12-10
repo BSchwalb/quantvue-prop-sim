@@ -82,5 +82,17 @@
     "notes": "Export 7a4aab5c-QKronos_JTN4_Tokyo-NQ_1.csv",
     "algo": "Q-Kronos",
     "rating": "optimized"
+  },
+  {
+    "id": "omega_rty_nocompression",
+    "name": "OmegaRTY No Compression",
+    "instrument": "M2K",
+    "pointValue": 5,
+    "defaultQty": 1,
+    "costPerContract": 2,
+    "file": "omega_rty_nocompression.csv",
+    "notes": "Export cc318f5e-OmegaRTY_-_nocompression_-_1_RTY.csv",
+    "algo": "Omega RTY",
+    "rating": "official"
   }
 ]

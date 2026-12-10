@@ -262,13 +262,13 @@ table.grid {
 
 .builder {
   display: grid;
-  grid-template-columns: 320px 1fr;
+  grid-template-columns: 260px minmax(0, 1fr);
   gap: 16px;
   align-items: start;
 }
 @media (max-width: 860px) {
   .builder {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .stack-list {
@@ -361,12 +361,12 @@ table.grid {
 
 .two-col {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 16px;
 }
 @media (max-width: 860px) {
   .two-col {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -724,4 +724,19 @@ button.link {
   cursor: pointer;
   font: inherit;
   text-decoration: underline;
+}
+
+/* breite Tabellen im Stack-Builder: Kopfzeilen dürfen umbrechen */
+.grid.compact th {
+  white-space: normal;
+  vertical-align: bottom;
+}
+.grid.compact th,
+.grid.compact td {
+  padding: 6px 8px;
+}
+/* Differenzen unter den Wert statt daneben */
+.grid.stacked td > small {
+  display: block;
+  line-height: 1.2;
 }

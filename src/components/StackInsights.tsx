@@ -79,11 +79,10 @@ function Members({ a, onRemove }: { a: ReturnType<typeof analyzeStack>; onRemove
     <>
       <h3>Nach Backtest</h3>
       <div className="table-wrap">
-        <table className="grid compact">
+        <table className="grid compact stacked">
           <thead>
             <tr>
               <th className="left">Backtest</th>
-              <th className="left">Rating</th>
               <th>Trades</th>
               <th>Gewinn im Stack</th>
               <th>Anteil</th>
@@ -101,10 +100,10 @@ function Members({ a, onRemove }: { a: ReturnType<typeof analyzeStack>; onRemove
             {a.members.map((m) => (
               <tr key={m.leg.strategyId}>
                 <td className="left">
-                  {name(m.leg.strategyId)} <small className="muted">· {shortLegLabel(m.leg)}</small>
-                </td>
-                <td className="left">
-                  <RatingBadge rating={library.meta[m.leg.strategyId]?.rating} />
+                  {name(m.leg.strategyId)}
+                  <small className="muted">
+                    <RatingBadge rating={library.meta[m.leg.strategyId]?.rating} /> {shortLegLabel(m.leg)}
+                  </small>
                 </td>
                 <td>{m.trades}</td>
                 <td className={m.net >= 0 ? 'pos' : 'neg'}>{usd(m.net)}</td>
