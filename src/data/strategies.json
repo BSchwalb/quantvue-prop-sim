@@ -94,5 +94,41 @@
     "notes": "Export cc318f5e-OmegaRTY_-_nocompression_-_1_RTY.csv",
     "algo": "Omega RTY",
     "rating": "official"
+  },
+  {
+    "id": "omega_es_base",
+    "name": "OmegaES Base",
+    "instrument": "MES",
+    "pointValue": 5,
+    "defaultQty": 1,
+    "costPerContract": 2,
+    "file": "omega_es_base.csv",
+    "notes": "Export 59c11092-OmegaES_QVbase_1.csv",
+    "algo": "Omega ES",
+    "rating": "official"
+  },
+  {
+    "id": "omega_nq_base",
+    "name": "OmegaNQ Base",
+    "instrument": "MNQ",
+    "pointValue": 2,
+    "defaultQty": 1,
+    "costPerContract": 2,
+    "file": "omega_nq_base.csv",
+    "notes": "Export 45d35623-OmegaNQ_QVbase_1.csv",
+    "algo": "Omega NQ",
+    "rating": "official"
+  },
+  {
+    "id": "omega_rty_base",
+    "name": "OmegaRTY Base",
+    "instrument": "M2K",
+    "pointValue": 5,
+    "defaultQty": 1,
+    "costPerContract": 2,
+    "file": "omega_rty_base.csv",
+    "notes": "Export 51d644c4-OmegaRTY_QVbase_1.csv",
+    "algo": "Omega RTY",
+    "rating": "official"
   }
 ]
